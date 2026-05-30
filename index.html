@@ -1,0 +1,1895 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0d0118">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="description" content="PyIsa — Aprende Python con estilo. Plataforma de programación personalizada para Isabel.">
+<title>PyIsa ✨ — Python para Isabel</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=DM+Sans:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ─── TOKENS ─── */
+:root{
+  --lav:#c4b5fd;--rose:#f9a8d4;--mauve:#e879f9;--plum:#7c3aed;
+  --deep:#4c1d95;--blush:rgba(249,168,212,.12);--cream:#fdf4ff;
+  --g0:rgba(255,255,255,.06);--gb:rgba(255,255,255,.14);
+  --glow:0 0 40px rgba(232,121,249,.25);
+  --sh:0 8px 32px rgba(124,58,237,.18);
+  --sh2:0 20px 60px rgba(124,58,237,.35);
+  --bg:#0d0118;--bg2:#110220;--bg3:#160228;
+  --r:20px;--r2:28px;
+  --font-body:'DM Sans',sans-serif;
+  --font-display:'Playfair Display',serif;
+  --font-code:'JetBrains Mono',monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html{scroll-behavior:smooth;font-size:16px;}
+body{font-family:var(--font-body);background:var(--bg);color:#fff;overflow-x:hidden;cursor:none;}
+a{color:inherit;text-decoration:none;}
+textarea,input{font-family:var(--font-code);}
+button{font-family:var(--font-body);}
+::-webkit-scrollbar{width:6px;}
+::-webkit-scrollbar-track{background:var(--bg2);}
+::-webkit-scrollbar-thumb{background:rgba(196,181,253,.3);border-radius:3px;}
+
+/* ─── CURSOR ─── */
+#cur,#cur2{position:fixed;top:0;left:0;pointer-events:none;border-radius:50%;z-index:9999;}
+#cur{width:10px;height:10px;background:var(--mauve);mix-blend-mode:screen;transition:transform .1s;}
+#cur2{width:32px;height:32px;border:1.5px solid rgba(196,181,253,.5);margin:-11px 0 0 -11px;transition:all .12s linear;opacity:.7;}
+@media(hover:none){#cur,#cur2{display:none;}body{cursor:auto;}}
+
+/* ─── BG CANVAS ─── */
+#bgc{position:fixed;inset:0;z-index:0;pointer-events:none;}
+
+/* ─── NAV ─── */
+nav{
+  position:fixed;top:0;left:0;right:0;z-index:500;
+  height:60px;display:flex;align-items:center;justify-content:space-between;
+  padding:0 20px;
+  background:rgba(13,1,24,.8);backdrop-filter:blur(24px);
+  border-bottom:1px solid rgba(196,181,253,.1);
+}
+.nav-logo{
+  font-family:var(--font-display);font-size:1.3rem;font-weight:900;
+  background:linear-gradient(135deg,var(--lav),var(--rose));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  cursor:pointer;
+}
+.nav-center{display:flex;gap:4px;}
+.nav-pill{
+  background:transparent;border:none;color:rgba(255,255,255,.45);
+  font-size:.78rem;font-weight:500;cursor:pointer;
+  padding:6px 12px;border-radius:20px;transition:all .2s;letter-spacing:.02em;
+}
+.nav-pill.active,.nav-pill:hover{background:rgba(196,181,253,.12);color:var(--lav);}
+.nav-right{display:flex;align-items:center;gap:10px;}
+.streak{
+  background:linear-gradient(135deg,#ff6b6b,#ffa502);
+  border-radius:20px;padding:4px 10px;
+  font-size:.72rem;font-weight:700;display:flex;align-items:center;gap:3px;
+}
+.nav-xp-wrap{display:flex;flex-direction:column;align-items:flex-end;gap:3px;}
+.nav-xp-label{font-size:.65rem;color:rgba(255,255,255,.4);}
+.nav-xp-bar{width:72px;height:5px;background:rgba(196,181,253,.15);border-radius:3px;overflow:hidden;}
+.nav-xp-fill{height:100%;background:linear-gradient(90deg,var(--lav),var(--mauve));border-radius:3px;transition:width .8s ease;}
+@media(max-width:600px){.nav-center{display:none;}.nav-logo{font-size:1.1rem;}}
+
+/* ─── PAGES ─── */
+.page{display:none;min-height:100vh;padding-top:60px;position:relative;z-index:1;}
+.page.active{display:block;}
+
+/* ─── HERO ─── */
+#pg-home{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  text-align:center;padding:60px 24px 80px;min-height:100vh;
+}
+#pg-home.active{display:flex;}
+.fc{
+  position:absolute;font-family:var(--font-code);font-size:.65rem;
+  color:rgba(196,181,253,.28);pointer-events:none;
+  animation:float var(--d,7s) ease-in-out infinite var(--delay,0s);white-space:pre;
+}
+@keyframes float{0%,100%{transform:translateY(0) rotate(var(--r,0deg));}50%{transform:translateY(-18px) rotate(var(--r,0deg));}}
+.hero-chip{
+  background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);
+  backdrop-filter:blur(12px);border-radius:40px;padding:8px 22px;
+  font-size:.78rem;letter-spacing:.08em;color:var(--lav);
+  margin-bottom:32px;animation:fadeUp .8s ease both;
+}
+.hero-h1{
+  font-family:var(--font-display);font-size:clamp(2.4rem,9vw,5rem);
+  font-weight:900;line-height:1.05;margin-bottom:22px;
+  animation:fadeUp 1s .15s ease both;
+}
+.hero-h1 .grad{
+  background:linear-gradient(135deg,var(--lav) 0%,var(--rose) 45%,var(--mauve) 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  background-clip:text;
+}
+.hero-p{
+  font-size:clamp(.95rem,2.5vw,1.15rem);color:rgba(255,255,255,.6);
+  max-width:500px;line-height:1.75;margin-bottom:44px;
+  animation:fadeUp 1s .3s ease both;
+}
+.btn{
+  background:linear-gradient(135deg,var(--plum),var(--mauve));
+  border:none;border-radius:50px;padding:16px 44px;
+  font-size:1rem;font-weight:700;color:#fff;cursor:pointer;
+  position:relative;overflow:hidden;
+  box-shadow:0 8px 32px rgba(232,121,249,.45);
+  transition:transform .3s,box-shadow .3s;
+  animation:fadeUp 1s .45s ease both;
+}
+.btn::after{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(135deg,rgba(255,255,255,.18),transparent);
+  opacity:0;transition:opacity .3s;
+}
+.btn:hover{transform:translateY(-3px) scale(1.03);box-shadow:0 16px 50px rgba(232,121,249,.65);}
+.btn:hover::after{opacity:1;}
+.btn:active{transform:scale(.97);}
+.hero-stats{display:flex;gap:40px;margin-top:60px;animation:fadeUp 1s .6s ease both;}
+.hstat strong{display:block;font-family:var(--font-display);font-size:2.2rem;font-weight:700;
+  background:linear-gradient(135deg,var(--lav),var(--rose));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.hstat span{font-size:.72rem;color:rgba(255,255,255,.38);letter-spacing:.06em;text-transform:uppercase;}
+
+/* ─── SECTION WRAPPER ─── */
+.sec{max-width:960px;margin:0 auto;padding:70px 20px;}
+.sec-label{font-size:.72rem;letter-spacing:.18em;color:var(--rose);text-transform:uppercase;margin-bottom:10px;}
+.sec-title{font-family:var(--font-display);font-size:clamp(1.8rem,5vw,2.8rem);font-weight:700;margin-bottom:36px;}
+
+/* ─── GLASS CARD ─── */
+.glass{
+  background:rgba(255,255,255,.055);
+  border:1px solid rgba(255,255,255,.12);
+  backdrop-filter:blur(20px);
+  border-radius:var(--r2);
+}
+
+/* ─── PROGRESS OVERVIEW ─── */
+.prog-card{padding:32px;margin-bottom:28px;}
+.prog-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;flex-wrap:wrap;gap:12px;}
+.lvl-badge{
+  background:linear-gradient(135deg,var(--plum),var(--mauve));
+  border-radius:14px;padding:10px 20px;font-size:.9rem;font-weight:700;
+}
+.xp-right{text-align:right;}
+.xp-right strong{display:block;font-family:var(--font-display);font-size:1.6rem;font-weight:700;}
+.xp-right span{font-size:.78rem;color:rgba(255,255,255,.4);}
+.pbar{height:14px;background:rgba(255,255,255,.08);border-radius:7px;overflow:visible;position:relative;margin-bottom:8px;}
+.pbar-fill{
+  height:100%;border-radius:7px;
+  background:linear-gradient(90deg,var(--lav),var(--mauve),var(--rose));
+  position:relative;transition:width 1.8s cubic-bezier(.34,1.56,.64,1);
+}
+.pbar-fill::after{
+  content:'';position:absolute;right:-8px;top:50%;transform:translateY(-50%);
+  width:20px;height:20px;border-radius:50%;background:#fff;
+  box-shadow:0 0 14px var(--mauve),0 0 6px var(--lav);
+}
+.pbar-labels{display:flex;justify-content:space-between;font-size:.72rem;color:rgba(255,255,255,.35);}
+.next-reward{
+  display:flex;align-items:center;gap:10px;margin-top:18px;
+  padding:12px 18px;border-radius:14px;
+  background:rgba(196,181,253,.07);border:1px solid rgba(196,181,253,.12);
+  font-size:.82rem;color:rgba(255,255,255,.6);
+}
+.next-reward span{color:var(--lav);font-weight:600;}
+
+/* ─── MODULES GRID ─── */
+.mod-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:16px;}
+.mod-card{
+  background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.1);
+  backdrop-filter:blur(16px);border-radius:var(--r2);padding:26px;
+  cursor:pointer;position:relative;overflow:hidden;
+  transition:transform .3s,box-shadow .3s,border-color .3s;
+}
+.mod-card::before{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(135deg,rgba(196,181,253,.06),rgba(249,168,212,.04));
+  opacity:0;transition:opacity .3s;border-radius:inherit;
+}
+.mod-card:hover:not(.locked){transform:translateY(-6px);box-shadow:var(--sh2);border-color:rgba(196,181,253,.35);}
+.mod-card:hover:not(.locked)::before{opacity:1;}
+.mod-card.locked{opacity:.45;cursor:not-allowed;filter:grayscale(.5);}
+.mod-card.done{border-color:rgba(196,181,253,.3);}
+.mod-icon{font-size:2.2rem;margin-bottom:14px;display:block;}
+.mod-name{font-size:1rem;font-weight:700;margin-bottom:6px;}
+.mod-desc{font-size:.8rem;color:rgba(255,255,255,.5);line-height:1.55;margin-bottom:18px;}
+.mod-footer{display:flex;align-items:center;justify-content:space-between;}
+.mod-xp{font-size:.75rem;color:var(--lav);font-weight:700;}
+.mod-badge{font-size:.7rem;padding:4px 12px;border-radius:20px;font-weight:700;}
+.badge-done{background:rgba(196,181,253,.18);color:var(--lav);}
+.badge-active{background:linear-gradient(135deg,var(--plum),var(--mauve));color:#fff;}
+.badge-locked{background:rgba(255,255,255,.07);color:rgba(255,255,255,.3);}
+.mod-pbar{height:3px;background:rgba(255,255,255,.08);border-radius:2px;margin-top:16px;overflow:hidden;}
+.mod-pbar-fill{height:100%;background:linear-gradient(90deg,var(--lav),var(--mauve));border-radius:2px;transition:width 1s ease;}
+.lessons-count{font-size:.72rem;color:rgba(255,255,255,.35);margin-top:8px;}
+
+/* ─── LESSON MODAL ─── */
+.modal-bg{
+  position:fixed;inset:0;z-index:700;
+  background:rgba(13,1,24,.97);backdrop-filter:blur(24px);
+  display:flex;align-items:flex-start;justify-content:center;
+  padding:70px 16px 40px;overflow-y:auto;
+  opacity:0;pointer-events:none;transition:opacity .35s;
+}
+.modal-bg.open{opacity:1;pointer-events:all;}
+.modal-box{
+  background:rgba(22,2,40,.95);border:1px solid rgba(196,181,253,.18);
+  border-radius:var(--r2);padding:40px;max-width:700px;width:100%;
+  transform:translateY(30px) scale(.97);
+  transition:transform .4s cubic-bezier(.34,1.56,.64,1);position:relative;
+}
+.modal-bg.open .modal-box{transform:none;}
+.modal-close{
+  position:absolute;top:16px;right:16px;
+  background:rgba(255,255,255,.08);border:none;border-radius:50%;
+  width:36px;height:36px;cursor:pointer;color:#fff;font-size:1rem;
+  display:flex;align-items:center;justify-content:center;transition:background .2s;
+}
+.modal-close:hover{background:rgba(255,255,255,.18);}
+
+/* lesson tab nav */
+.ltabs{display:flex;gap:6px;margin-bottom:28px;border-bottom:1px solid rgba(255,255,255,.08);padding-bottom:16px;flex-wrap:wrap;}
+.ltab{
+  background:transparent;border:none;color:rgba(255,255,255,.4);
+  font-size:.82rem;font-weight:600;cursor:pointer;padding:7px 16px;
+  border-radius:20px;transition:all .2s;
+}
+.ltab.on{background:rgba(196,181,253,.15);color:var(--lav);}
+.ltab-panel{display:none;}
+.ltab-panel.on{display:block;}
+
+.les-tag{font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:var(--rose);margin-bottom:8px;}
+.les-title{font-family:var(--font-display);font-size:1.9rem;font-weight:700;margin-bottom:20px;line-height:1.2;}
+.les-body p{font-size:.93rem;color:rgba(255,255,255,.72);line-height:1.82;margin-bottom:16px;}
+.les-body h3{font-size:1rem;font-weight:700;color:var(--lav);margin:24px 0 10px;}
+.les-body ul{margin:0 0 16px 20px;}
+.les-body li{font-size:.9rem;color:rgba(255,255,255,.65);line-height:1.7;margin-bottom:6px;}
+
+/* code blocks */
+.cb{
+  background:rgba(0,0,0,.55);border:1px solid rgba(196,181,253,.12);
+  border-radius:14px;padding:20px 24px;margin:14px 0 18px;
+  font-family:var(--font-code);font-size:.83rem;line-height:1.75;
+  overflow-x:auto;position:relative;
+}
+.cb-label{
+  position:absolute;top:10px;right:14px;
+  font-size:.65rem;letter-spacing:.1em;color:rgba(255,255,255,.25);text-transform:uppercase;
+}
+.cm{color:#7c5a9b;}.ck{color:#e879f9;}.cs{color:#f9a8d4;}.cn{color:#c4b5fd;}.cf{color:#a78bfa;}.co{color:#34d399;}
+.out{
+  border-left:3px solid var(--lav);padding:12px 18px;
+  background:rgba(196,181,253,.05);border-radius:0 10px 10px 0;
+  font-family:var(--font-code);font-size:.83rem;color:rgba(255,255,255,.65);margin-bottom:20px;
+}
+.tip{
+  background:linear-gradient(135deg,rgba(196,181,253,.08),rgba(249,168,212,.06));
+  border:1px solid rgba(196,181,253,.18);border-radius:14px;
+  padding:16px 20px;margin:16px 0;display:flex;gap:14px;align-items:flex-start;
+}
+.tip-ico{font-size:1.3rem;flex-shrink:0;}
+.tip-txt{font-size:.87rem;color:rgba(255,255,255,.65);line-height:1.65;}
+.tip-txt code{font-family:var(--font-code);font-size:.8rem;color:var(--lav);}
+
+/* quiz inside lesson */
+.quiz-wrap{margin-top:24px;}
+.quiz-q{font-size:.95rem;font-weight:600;margin-bottom:16px;color:#fff;}
+.quiz-opts{display:grid;gap:10px;}
+.quiz-opt{
+  background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);
+  border-radius:12px;padding:14px 18px;cursor:pointer;
+  font-size:.88rem;color:rgba(255,255,255,.7);
+  transition:all .25s;text-align:left;
+}
+.quiz-opt:hover{background:rgba(196,181,253,.1);border-color:rgba(196,181,253,.3);color:#fff;}
+.quiz-opt.correct{background:rgba(110,231,183,.12);border-color:rgba(110,231,183,.4);color:#6ee7b7;}
+.quiz-opt.wrong{background:rgba(252,165,165,.1);border-color:rgba(252,165,165,.35);color:#fca5a5;}
+.quiz-feedback{margin-top:12px;padding:12px 16px;border-radius:10px;font-size:.88rem;display:none;}
+.qf-ok{background:rgba(110,231,183,.1);border:1px solid rgba(110,231,183,.25);color:#6ee7b7;}
+.qf-bad{background:rgba(252,165,165,.1);border:1px solid rgba(252,165,165,.25);color:#fca5a5;}
+
+/* ─── CODE EDITOR (CHALLENGES) ─── */
+.editor-wrap{
+  background:rgba(0,0,0,.6);border:1px solid rgba(196,181,253,.18);
+  border-radius:16px;overflow:hidden;
+}
+.editor-header{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:10px 18px;background:rgba(196,181,253,.06);
+  border-bottom:1px solid rgba(196,181,253,.1);
+}
+.editor-dots{display:flex;gap:6px;}
+.editor-dots span{width:10px;height:10px;border-radius:50%;}
+.editor-dots span:nth-child(1){background:#ff6b6b;}
+.editor-dots span:nth-child(2){background:#ffa502;}
+.editor-dots span:nth-child(3){background:#2ed573;}
+.editor-lang{font-size:.7rem;color:rgba(255,255,255,.3);letter-spacing:.08em;}
+.editor-textarea{
+  width:100%;min-height:120px;max-height:300px;
+  background:transparent;border:none;outline:none;resize:vertical;
+  font-family:var(--font-code);font-size:.85rem;
+  color:#fff;padding:18px 20px;line-height:1.7;
+  tab-size:4;
+}
+.editor-output{
+  border-top:1px solid rgba(196,181,253,.1);
+  padding:14px 20px;min-height:48px;
+  font-family:var(--font-code);font-size:.83rem;
+  color:rgba(255,255,255,.65);line-height:1.6;
+}
+.editor-output.error{color:#fca5a5;}
+.editor-output.success{color:#6ee7b7;}
+.ch-actions{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap;}
+.btn-run{
+  background:linear-gradient(135deg,var(--plum),var(--mauve));
+  border:none;border-radius:30px;padding:10px 24px;
+  font-size:.88rem;font-weight:700;color:#fff;cursor:pointer;
+  transition:transform .2s,box-shadow .2s;
+}
+.btn-run:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(232,121,249,.4);}
+.btn-run:active{transform:scale(.96);}
+.btn-sec{
+  background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);
+  border-radius:30px;padding:10px 20px;
+  font-size:.85rem;color:rgba(255,255,255,.55);cursor:pointer;transition:background .2s;
+}
+.btn-sec:hover{background:rgba(255,255,255,.13);}
+.hint-box{
+  padding:12px 18px;border-radius:10px;margin-top:10px;
+  background:rgba(196,181,253,.08);border:1px solid rgba(196,181,253,.18);
+  font-size:.85rem;color:var(--lav);display:none;
+}
+
+/* ─── CHALLENGE CARDS ─── */
+.ch-card{
+  background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.1);
+  backdrop-filter:blur(16px);border-radius:var(--r2);padding:28px;
+  margin-bottom:18px;display:none;
+}
+.ch-card.vis{display:block;}
+.ch-card.solved{border-color:rgba(110,231,183,.25);}
+.ch-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;flex-wrap:wrap;gap:8px;}
+.ch-title{font-size:1.05rem;font-weight:700;}
+.ch-difficulty{font-size:.72rem;padding:4px 12px;border-radius:20px;font-weight:700;}
+.diff-easy{background:rgba(110,231,183,.15);color:#6ee7b7;}
+.diff-medium{background:rgba(251,191,36,.12);color:#fbbf24;}
+.diff-hard{background:rgba(252,165,165,.12);color:#fca5a5;}
+.ch-desc{font-size:.88rem;color:rgba(255,255,255,.6);line-height:1.65;margin-bottom:20px;}
+.ch-points{font-size:.78rem;color:var(--lav);font-weight:600;margin-bottom:16px;}
+.solved-banner{
+  display:none;align-items:center;gap:10px;
+  padding:12px 18px;border-radius:12px;margin-top:12px;
+  background:rgba(110,231,183,.1);border:1px solid rgba(110,231,183,.25);
+  font-size:.88rem;color:#6ee7b7;
+}
+.ch-card.solved .solved-banner{display:flex;}
+
+/* ─── TABS (challenge level) ─── */
+.tabs{display:flex;gap:8px;margin-bottom:28px;flex-wrap:wrap;}
+.tab{
+  background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);
+  border-radius:30px;padding:8px 22px;
+  font-size:.84rem;font-weight:600;color:rgba(255,255,255,.5);
+  cursor:pointer;transition:all .22s;
+}
+.tab.on{background:linear-gradient(135deg,var(--plum),var(--mauve));border-color:transparent;color:#fff;}
+
+/* ─── ACHIEVEMENTS ─── */
+.badges-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:14px;}
+.badge-card{
+  background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.1);
+  backdrop-filter:blur(12px);border-radius:var(--r2);padding:24px 16px;
+  text-align:center;transition:transform .3s,box-shadow .3s;position:relative;
+}
+.badge-card:hover{transform:translateY(-4px);box-shadow:0 12px 40px rgba(196,181,253,.2);}
+.badge-card.locked{opacity:.3;filter:grayscale(1);}
+.badge-card.unlocked{border-color:rgba(196,181,253,.25);}
+.badge-card.just-unlocked{animation:pop .5s cubic-bezier(.34,1.56,.64,1);}
+@keyframes pop{0%{transform:scale(.7);}100%{transform:scale(1);}}
+.badge-emoji{font-size:2.6rem;display:block;margin-bottom:10px;}
+.badge-name{font-size:.82rem;font-weight:700;margin-bottom:4px;}
+.badge-desc{font-size:.7rem;color:rgba(255,255,255,.42);}
+.badge-new{
+  position:absolute;top:-6px;right:-6px;
+  background:var(--mauve);border-radius:20px;padding:2px 8px;
+  font-size:.62rem;font-weight:700;color:#fff;display:none;
+}
+.badge-card.just-unlocked .badge-new{display:block;}
+
+/* ─── STATS ─── */
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px;}
+.stat-card{
+  background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.1);
+  backdrop-filter:blur(12px);border-radius:var(--r2);padding:28px;text-align:center;
+}
+.stat-n{
+  font-family:var(--font-display);font-size:2.4rem;font-weight:700;
+  background:linear-gradient(135deg,var(--lav),var(--rose));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:6px;
+}
+.stat-l{font-size:.78rem;color:rgba(255,255,255,.42);}
+
+/* ─── DAILY CHALLENGE ─── */
+.daily-card{
+  background:linear-gradient(135deg,rgba(124,58,237,.25),rgba(232,121,249,.15));
+  border:1px solid rgba(196,181,253,.25);border-radius:var(--r2);
+  padding:32px;margin-bottom:32px;position:relative;overflow:hidden;
+}
+.daily-card::before{
+  content:'⚡';position:absolute;right:-10px;bottom:-20px;
+  font-size:8rem;opacity:.06;pointer-events:none;
+}
+.daily-title{font-size:.72rem;letter-spacing:.15em;text-transform:uppercase;color:var(--lav);margin-bottom:8px;}
+.daily-name{font-family:var(--font-display);font-size:1.5rem;font-weight:700;margin-bottom:10px;}
+.daily-desc{font-size:.88rem;color:rgba(255,255,255,.65);line-height:1.65;margin-bottom:20px;max-width:500px;}
+.daily-meta{display:flex;gap:16px;align-items:center;margin-bottom:20px;flex-wrap:wrap;}
+.daily-chip{
+  font-size:.75rem;padding:5px 14px;border-radius:20px;font-weight:600;
+  background:rgba(255,255,255,.1);
+}
+.daily-timer{font-size:.82rem;color:var(--rose);}
+
+/* ─── CELEBRATE ─── */
+.cel-bg{
+  position:fixed;inset:0;z-index:800;
+  background:rgba(13,1,24,.95);backdrop-filter:blur(20px);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  text-align:center;padding:32px;
+  opacity:0;pointer-events:none;transition:opacity .3s;
+}
+.cel-bg.open{opacity:1;pointer-events:all;}
+.cel-emoji{font-size:5rem;display:block;animation:bounce 1s ease infinite;}
+@keyframes bounce{0%,100%{transform:translateY(0);}50%{transform:translateY(-18px);}}
+.cel-title{
+  font-family:var(--font-display);font-size:2.2rem;font-weight:700;margin:18px 0 8px;
+  background:linear-gradient(135deg,var(--lav),var(--rose));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+}
+.cel-sub{color:rgba(255,255,255,.6);font-size:.95rem;margin-bottom:24px;max-width:320px;}
+.cel-xp{
+  background:linear-gradient(135deg,var(--plum),var(--mauve));
+  border-radius:30px;padding:12px 32px;font-size:1.1rem;font-weight:700;
+  margin-bottom:24px;display:inline-block;
+}
+.cel-close{
+  background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);
+  border-radius:30px;padding:10px 26px;color:#fff;cursor:pointer;
+  font-size:.9rem;transition:background .2s;
+}
+.cel-close:hover{background:rgba(255,255,255,.18);}
+
+/* ─── CONFETTI ─── */
+.conf{
+  position:fixed;pointer-events:none;z-index:799;
+  animation:cfall var(--cd,3s) linear var(--cdelay,0s) forwards;border-radius:3px;
+}
+@keyframes cfall{0%{transform:translateY(-80px) rotate(0);opacity:1;}100%{transform:translateY(110vh) rotate(720deg);opacity:0;}}
+
+/* ─── TOAST ─── */
+.toast{
+  position:fixed;bottom:80px;left:50%;transform:translateX(-50%) translateY(20px);
+  background:rgba(196,181,253,.15);border:1px solid rgba(196,181,253,.3);
+  backdrop-filter:blur(20px);border-radius:30px;padding:12px 24px;
+  font-size:.88rem;font-weight:600;color:var(--lav);
+  z-index:600;opacity:0;transition:all .4s;pointer-events:none;white-space:nowrap;
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+/* ─── MOBILE NAV BAR ─── */
+.mobile-nav{
+  display:none;position:fixed;bottom:0;left:0;right:0;z-index:500;
+  background:rgba(13,1,24,.92);backdrop-filter:blur(24px);
+  border-top:1px solid rgba(196,181,253,.1);
+  padding:8px 0 max(8px, env(safe-area-inset-bottom));
+  display:flex;justify-content:space-around;
+}
+@media(min-width:601px){.mobile-nav{display:none!important;}}
+@media(max-width:600px){.mobile-nav{display:flex;}.page{padding-bottom:70px;}}
+.mnav-btn{
+  background:transparent;border:none;cursor:pointer;
+  display:flex;flex-direction:column;align-items:center;gap:4px;
+  color:rgba(255,255,255,.38);font-size:.62rem;font-weight:600;
+  padding:6px 12px;border-radius:12px;transition:all .2s;
+}
+.mnav-btn.on{color:var(--lav);}
+.mnav-btn .ico{font-size:1.35rem;}
+
+/* ─── ROADMAP ─── */
+.roadmap{display:flex;flex-direction:column;gap:0;}
+.rm-item{display:flex;gap:20px;align-items:flex-start;padding-bottom:28px;position:relative;}
+.rm-item:not(:last-child)::before{
+  content:'';position:absolute;left:19px;top:44px;
+  width:2px;height:calc(100% - 28px);
+  background:linear-gradient(180deg,var(--lav),rgba(196,181,253,.1));
+}
+.rm-dot{
+  width:40px;height:40px;border-radius:50%;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;font-size:1.1rem;
+  border:2px solid rgba(196,181,253,.25);background:rgba(196,181,253,.08);
+  transition:all .3s;
+}
+.rm-item.done .rm-dot{background:linear-gradient(135deg,var(--plum),var(--mauve));border-color:transparent;box-shadow:0 0 16px rgba(232,121,249,.4);}
+.rm-item.active .rm-dot{border-color:var(--mauve);box-shadow:0 0 20px rgba(232,121,249,.3);animation:pulse 2s ease infinite;}
+@keyframes pulse{0%,100%{box-shadow:0 0 20px rgba(232,121,249,.3);}50%{box-shadow:0 0 36px rgba(232,121,249,.6);}}
+.rm-info{flex:1;padding-top:8px;}
+.rm-title{font-weight:700;margin-bottom:4px;}
+.rm-sub{font-size:.8rem;color:rgba(255,255,255,.45);}
+
+/* ─── ANIMATIONS ─── */
+@keyframes fadeUp{from{opacity:0;transform:translateY(28px);}to{opacity:1;transform:translateY(0);}}
+.rev{opacity:0;transform:translateY(32px);transition:opacity .7s ease,transform .7s ease;}
+.rev.vis{opacity:1;transform:none;}
+
+/* ─── PYODIDE LOADING ─── */
+.py-loading{
+  display:flex;align-items:center;gap:10px;
+  font-size:.8rem;color:rgba(255,255,255,.4);margin-top:6px;
+}
+.py-dot{width:6px;height:6px;border-radius:50%;background:var(--lav);animation:blink 1.2s ease infinite;}
+.py-dot:nth-child(2){animation-delay:.2s;}
+.py-dot:nth-child(3){animation-delay:.4s;}
+@keyframes blink{0%,100%{opacity:.2;}50%{opacity:1;}}
+</style>
+</head>
+<body>
+
+<div id="cur"></div><div id="cur2"></div>
+<canvas id="bgc"></canvas>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo" onclick="goTo('home')">✦ PyIsa</div>
+  <div class="nav-center">
+    <button class="nav-pill active" onclick="goTo('home')">Inicio</button>
+    <button class="nav-pill" onclick="goTo('learn')">Aprender</button>
+    <button class="nav-pill" onclick="goTo('challenges')">Retos</button>
+    <button class="nav-pill" onclick="goTo('achievements')">Logros</button>
+    <button class="nav-pill" onclick="goTo('stats')">Estadísticas</button>
+  </div>
+  <div class="nav-right">
+    <div class="streak">🔥 <span id="navStreak">1</span></div>
+    <div class="nav-xp-wrap">
+      <div class="nav-xp-label">XP: <b id="navXpLabel">0</b></div>
+      <div class="nav-xp-bar"><div class="nav-xp-fill" id="navXpFill"></div></div>
+    </div>
+  </div>
+</nav>
+
+<!-- MOBILE NAV -->
+<div class="mobile-nav">
+  <button class="mnav-btn on" onclick="goTo('home')"><span class="ico">🏠</span>Inicio</button>
+  <button class="mnav-btn" onclick="goTo('learn')"><span class="ico">📚</span>Aprender</button>
+  <button class="mnav-btn" onclick="goTo('challenges')"><span class="ico">⚡</span>Retos</button>
+  <button class="mnav-btn" onclick="goTo('achievements')"><span class="ico">🏆</span>Logros</button>
+  <button class="mnav-btn" onclick="goTo('stats')"><span class="ico">📊</span>Stats</button>
+</div>
+
+<!-- ═══════════════ HOME ═══════════════ -->
+<section class="page active" id="pg-home">
+  <span class="fc" style="top:14%;left:4%;--d:8s;--delay:0s;--r:-5deg;">print("Hola, Isa!")</span>
+  <span class="fc" style="top:22%;right:5%;--d:6s;--delay:1s;--r:4deg;">x = "Python" 🐍</span>
+  <span class="fc" style="bottom:35%;left:5%;--d:9s;--delay:2s;--r:-3deg;">for i in range(∞):</span>
+  <span class="fc" style="bottom:22%;right:4%;--d:7s;--delay:1.5s;--r:6deg;">def aprender():</span>
+  <span class="fc" style="top:55%;left:7%;--d:10s;--delay:.5s;--r:-8deg;">if sueño == True:</span>
+  <span class="fc" style="top:38%;right:3%;--d:7.5s;--delay:3s;--r:3deg;">lista = [✨,🌸,💜]</span>
+
+  <div class="hero-chip">🐍 Tu aventura en Python comienza aquí</div>
+  <h1 class="hero-h1">Hola Isa,<br><span class="grad">hoy comienza<br>tu aventura</span> ✨</h1>
+  <p class="hero-p">Aprende a programar de forma intuitiva, divertida y a tu ritmo. Cada línea de código te acerca a quien quieres ser.</p>
+  <button class="btn" onclick="goTo('learn')">Comenzar mi aventura →</button>
+  <div class="hero-stats">
+    <div class="hstat"><strong>10</strong><span>Módulos</span></div>
+    <div class="hstat"><strong>30+</strong><span>Retos</span></div>
+    <div class="hstat"><strong>XP</strong><span>Sistema</span></div>
+  </div>
+</section>
+
+<!-- ═══════════════ LEARN ═══════════════ -->
+<section class="page" id="pg-learn">
+  <div class="sec">
+    <div class="rev">
+      <p class="sec-label">Tu progreso</p>
+      <h2 class="sec-title">¿Cómo vas, Isa? 🌸</h2>
+      <div class="glass prog-card">
+        <div class="prog-header">
+          <div>
+            <div class="lvl-badge" id="lvlBadge">⭐ Nivel 1 — Principiante</div>
+            <div style="font-size:.78rem;color:rgba(255,255,255,.35);margin-top:8px;">Sigue así, Isa 💜</div>
+          </div>
+          <div class="xp-right">
+            <strong><span id="xpDisplay">0</span> XP</strong>
+            <span>de <span id="xpNextLevel">200</span></span>
+          </div>
+        </div>
+        <div class="pbar"><div class="pbar-fill" id="mainBar" style="width:0%"></div></div>
+        <div class="pbar-labels"><span id="lvlCur">Nivel 1</span><span id="lvlNext">Nivel 2</span></div>
+        <div class="next-reward">🎁 Próximo logro: <span id="nextRewardLabel">Completa tu primera lección</span></div>
+      </div>
+
+      <!-- Roadmap -->
+      <h3 style="font-family:var(--font-display);font-size:1.3rem;margin-bottom:20px;color:rgba(255,255,255,.7);">Ruta de aprendizaje</h3>
+      <div class="roadmap" id="roadmap"></div>
+    </div>
+
+    <div class="rev" style="margin-top:48px;">
+      <p class="sec-label">Módulos</p>
+      <h2 class="sec-title">Elige tu lección 📚</h2>
+      <div class="mod-grid" id="modGrid"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ CHALLENGES ═══════════════ -->
+<section class="page" id="pg-challenges">
+  <div class="sec">
+    <div class="rev">
+      <p class="sec-label">Práctica</p>
+      <h2 class="sec-title">Retos para Isa 💜</h2>
+
+      <!-- Daily -->
+      <div class="daily-card glass" id="dailyCard">
+        <div class="daily-title">✦ Reto del día</div>
+        <div class="daily-name" id="dailyName">Cargando...</div>
+        <div class="daily-desc" id="dailyDesc"></div>
+        <div class="daily-meta">
+          <span class="daily-chip" id="dailyDiff"></span>
+          <span class="daily-chip">⭐ +50 XP bonus</span>
+          <span class="daily-timer">⏰ Se renueva en: <span id="dailyTimer">--:--:--</span></span>
+        </div>
+        <button class="btn" onclick="jumpToChallenge(dailyIdx)" style="font-size:.9rem;padding:12px 30px;">Aceptar reto →</button>
+      </div>
+
+      <div class="tabs">
+        <button class="tab on" onclick="filterCh('easy',this)">🌸 Fácil</button>
+        <button class="tab" onclick="filterCh('medium',this)">⚡ Intermedio</button>
+        <button class="tab" onclick="filterCh('hard',this)">🔥 Avanzado</button>
+      </div>
+      <div id="chList"></div>
+
+      <!-- Python loading notice -->
+      <div class="py-loading" id="pyLoading">
+        <div class="py-dot"></div><div class="py-dot"></div><div class="py-dot"></div>
+        <span>Cargando motor Python (Pyodide)…</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ ACHIEVEMENTS ═══════════════ -->
+<section class="page" id="pg-achievements">
+  <div class="sec">
+    <div class="rev">
+      <p class="sec-label">Colección</p>
+      <h2 class="sec-title">Tus logros 🏆</h2>
+      <div style="font-size:.9rem;color:rgba(255,255,255,.5);margin-bottom:28px;">
+        Has desbloqueado <b id="badgeCount" style="color:var(--lav)">0</b> de <b>12</b> medallas
+      </div>
+      <div class="badges-grid" id="badgeGrid"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ STATS ═══════════════ -->
+<section class="page" id="pg-stats">
+  <div class="sec">
+    <div class="rev">
+      <p class="sec-label">Estadísticas</p>
+      <h2 class="sec-title">Tu impacto 📊</h2>
+      <div class="stats-grid">
+        <div class="stat-card"><div class="stat-n" id="sLessons">0</div><div class="stat-l">Lecciones completadas</div></div>
+        <div class="stat-card"><div class="stat-n" id="sChallenges">0</div><div class="stat-l">Retos superados</div></div>
+        <div class="stat-card"><div class="stat-n" id="sXp">0</div><div class="stat-l">XP totales</div></div>
+        <div class="stat-card"><div class="stat-n" id="sStreak">1</div><div class="stat-l">Días de racha</div></div>
+        <div class="stat-card"><div class="stat-n" id="sLevel">1</div><div class="stat-l">Nivel actual</div></div>
+        <div class="stat-card"><div class="stat-n" id="sQuizzes">0</div><div class="stat-l">Quizzes aprobados</div></div>
+        <div class="stat-card"><div class="stat-n" id="sBadges">0</div><div class="stat-l">Medallas obtenidas</div></div>
+        <div class="stat-card"><div class="stat-n" id="sTime">0m</div><div class="stat-l">Tiempo aprendiendo</div></div>
+      </div>
+
+      <div style="margin-top:48px;">
+        <h3 style="font-family:var(--font-display);font-size:1.4rem;margin-bottom:20px;">Actividad reciente</h3>
+        <div id="activityLog" style="display:flex;flex-direction:column;gap:10px;"></div>
+      </div>
+
+      <div style="margin-top:40px;text-align:center;">
+        <button class="btn-sec" onclick="resetConfirm()" style="font-size:.82rem;color:rgba(255,100,100,.5);border-color:rgba(255,100,100,.2);">
+          Reiniciar progreso
+        </button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ LESSON MODAL ═══════════════ -->
+<div class="modal-bg" id="lessonModal">
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeLesson()">✕</button>
+    <div class="ltabs" id="lTabs"></div>
+    <div id="lPanels"></div>
+    <div style="display:flex;gap:12px;margin-top:32px;flex-wrap:wrap;" id="lActions"></div>
+  </div>
+</div>
+
+<!-- ═══════════════ CELEBRATE ═══════════════ -->
+<div class="cel-bg" id="celBg">
+  <span class="cel-emoji" id="celEmoji">🎉</span>
+  <h2 class="cel-title" id="celTitle">¡Increíble, Isa!</h2>
+  <p class="cel-sub" id="celSub">Completaste una lección</p>
+  <div class="cel-xp" id="celXp">+50 XP</div>
+  <button class="cel-close" onclick="closeCel()">Continuar →</button>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+'use strict';
+/* ══════════════════════════════════════════════
+   DATA — MODULES
+══════════════════════════════════════════════ */
+const MODULES = [
+{id:0,icon:'🐍',name:'Introducción a Python',desc:'¿Qué es Python y por qué es el lenguaje perfecto para ti?',xp:50,
+ lessons:[
+  {title:'¿Qué es Python?',content:`
+    <p>Python es uno de los lenguajes más amados del mundo. Fue creado por Guido van Rossum en 1991 y su filosofía es simple: el código debe ser fácil de leer.</p>
+    <h3>¿Por qué Python?</h3>
+    <ul>
+      <li>Sintaxis clara y legible (¡casi como escribir en inglés!)</li>
+      <li>Usado por Google, Netflix, NASA, Instagram y más</li>
+      <li>Perfecta para IA, ciencia de datos, web y automatización</li>
+      <li>La comunidad más amigable del mundo tech</li>
+    </ul>
+    <h3>Tu primer programa</h3>
+    <div class="cb"><span class="cb-label">Python</span><span class="cm"># Esto es un comentario — Python lo ignora</span>
+<span class="cf">print</span>(<span class="cs">"¡Hola, Isa! Bienvenida a Python 🐍"</span>)</div>
+    <div class="out">¡Hola, Isa! Bienvenida a Python 🐍</div>
+    <div class="tip"><div class="tip-ico">💡</div><div class="tip-txt">El nombre "Python" viene del grupo de comedia <strong>Monty Python</strong>, no de la serpiente. Aunque la serpiente quedó perfecta como mascota 🐍</div></div>
+    <h3>¿Dónde practicar?</h3>
+    <p>Puedes usar el editor integrado en los retos de esta plataforma. También puedes practicar en <strong>replit.com</strong> o descargar Python desde <strong>python.org</strong>.</p>
+  `,quiz:{q:'¿Quién creó Python?',opts:['Linus Torvalds','Guido van Rossum','Bill Gates','Mark Zuckerberg'],correct:1}},
+  {title:'Instalación y entorno',content:`
+    <p>Aunque en esta plataforma puedes ejecutar código directamente, vale la pena saber cómo instalar Python en tu computadora.</p>
+    <h3>Opción 1: Replit (recomendado para empezar)</h3>
+    <p>Ve a <strong>replit.com</strong>, crea una cuenta gratuita y selecciona Python como lenguaje. ¡Listo! Puedes programar desde el navegador.</p>
+    <h3>Opción 2: Instalar Python localmente</h3>
+    <div class="cb"><span class="cm"># 1. Descarga Python desde python.org</span>
+<span class="cm"># 2. Instala VS Code o PyCharm</span>
+<span class="cm"># 3. Abre una terminal y escribe:</span>
+python --version
+<span class="cm"># Deberías ver: Python 3.x.x</span></div>
+    <div class="tip"><div class="tip-ico">🌸</div><div class="tip-txt">Para esta plataforma no necesitas instalar nada. ¡Todo funciona directamente aquí!</div></div>
+  `,quiz:{q:'¿Dónde puedes practicar Python sin instalar nada?',opts:['Microsoft Word','replit.com','Google Maps','Photoshop'],correct:1}}
+ ]
+},
+{id:1,icon:'📦',name:'Variables',desc:'Guarda información usando variables con nombres descriptivos.',xp:60,
+ lessons:[
+  {title:'¿Qué son las variables?',content:`
+    <p>Una variable es como una <strong>caja etiquetada</strong> donde guardas información. El nombre de la caja es la etiqueta, y lo que hay dentro es el valor.</p>
+    <div class="cb"><span class="cm"># Crear variables</span>
+nombre = <span class="cs">"Isabel"</span>
+edad = <span class="cn">22</span>
+altura = <span class="cn">1.65</span>
+es_programadora = <span class="ck">True</span>
+
+<span class="cf">print</span>(nombre)   <span class="cm"># Isabel</span>
+<span class="cf">print</span>(edad)     <span class="cm"># 22</span>
+<span class="cf">print</span>(altura)   <span class="cm"># 1.65</span></div>
+    <div class="out">Isabel<br>22<br>1.65</div>
+    <h3>Reglas importantes</h3>
+    <ul>
+      <li>Deben empezar con letra o guión bajo (_)</li>
+      <li>No pueden tener espacios (usa guión bajo: mi_nombre)</li>
+      <li>Son case-sensitive: <code style="font-family:var(--font-code);font-size:.8rem;color:var(--lav)">nombre</code> ≠ <code style="font-family:var(--font-code);font-size:.8rem;color:var(--rose)">Nombre</code></li>
+      <li>No uses palabras reservadas (if, for, while, etc.)</li>
+    </ul>
+    <div class="tip"><div class="tip-ico">✨</div><div class="tip-txt">En Python no declaras el tipo. Solo escribes <code>variable = valor</code> y Python detecta el tipo automáticamente.</div></div>
+  `,quiz:{q:'¿Cuál es un nombre de variable válido en Python?',opts:['2nombre','mi nombre','mi_nombre','for'],correct:2}},
+  {title:'Múltiple asignación',content:`
+    <p>Python permite asignar múltiples variables en una sola línea.</p>
+    <div class="cb"><span class="cm"># Asignación múltiple</span>
+a, b, c = <span class="cn">1</span>, <span class="cn">2</span>, <span class="cn">3</span>
+<span class="cf">print</span>(a, b, c)   <span class="cm"># 1 2 3</span>
+
+<span class="cm"># Intercambiar valores (¡sin variable temporal!)</span>
+x, y = <span class="cn">10</span>, <span class="cn">20</span>
+x, y = y, x
+<span class="cf">print</span>(x, y)   <span class="cm"># 20 10</span>
+
+<span class="cm"># Asignar el mismo valor</span>
+a = b = c = <span class="cn">0</span></div>
+    <div class="out">1 2 3<br>20 10</div>
+    <div class="tip"><div class="tip-ico">💜</div><div class="tip-txt">El intercambio <code>x, y = y, x</code> es único de Python. En otros lenguajes necesitas una variable temporal.</div></div>
+  `,quiz:{q:'¿Qué imprime print(a, b) si a, b = 5, 10?',opts:['5,10','5 10','a b','Error'],correct:1}}
+ ]
+},
+{id:2,icon:'🔢',name:'Tipos de datos',desc:'Strings, números, booleanos y cómo trabajar con ellos.',xp:70,
+ lessons:[
+  {title:'Los tipos básicos',content:`
+    <p>Python tiene varios tipos de datos fundamentales. Conocerlos es esencial para programar bien.</p>
+    <div class="cb"><span class="cm"># str — texto</span>
+nombre = <span class="cs">"Isabel"</span>
+saludo = <span class="cs">'Hola Isa'</span>
+
+<span class="cm"># int — número entero</span>
+edad = <span class="cn">22</span>
+año = <span class="cn">2025</span>
+
+<span class="cm"># float — número decimal</span>
+altura = <span class="cn">1.65</span>
+pi = <span class="cn">3.14159</span>
+
+<span class="cm"># bool — verdadero/falso</span>
+es_genial = <span class="ck">True</span>
+tiene_sueño = <span class="ck">False</span>
+
+<span class="cm"># Verificar tipo</span>
+<span class="cf">print</span>(<span class="cf">type</span>(nombre))   <span class="cm"># &lt;class 'str'&gt;</span>
+<span class="cf">print</span>(<span class="cf">type</span>(edad))     <span class="cm"># &lt;class 'int'&gt;</span></div>
+    <div class="out">&lt;class 'str'&gt;<br>&lt;class 'int'&gt;</div>
+  `,quiz:{q:'¿Qué tipo retorna type(3.14)?',opts:["<class 'int'>","<class 'float'>","<class 'str'>","<class 'number'>"],correct:1}},
+  {title:'Operaciones con Strings',content:`
+    <p>Los strings (cadenas de texto) son increíblemente poderosos en Python.</p>
+    <div class="cb"><span class="cm"># Concatenar</span>
+nombre = <span class="cs">"Isa"</span>
+saludo = <span class="cs">"Hola, "</span> + nombre + <span class="cs">"!"</span>
+<span class="cf">print</span>(saludo)   <span class="cm"># Hola, Isa!</span>
+
+<span class="cm"># f-strings (la forma elegante)</span>
+edad = <span class="cn">22</span>
+msg = <span class="cs">f"Tengo {edad} años"</span>
+<span class="cf">print</span>(msg)   <span class="cm"># Tengo 22 años</span>
+
+<span class="cm"># Métodos útiles</span>
+texto = <span class="cs">"python es genial"</span>
+<span class="cf">print</span>(texto.<span class="cf">upper</span>())     <span class="cm"># PYTHON ES GENIAL</span>
+<span class="cf">print</span>(texto.<span class="cf">title</span>())     <span class="cm"># Python Es Genial</span>
+<span class="cf">print</span>(<span class="cf">len</span>(texto))         <span class="cm"># 17</span>
+<span class="cf">print</span>(texto.<span class="cf">replace</span>(<span class="cs">"genial"</span>, <span class="cs">"increíble"</span>))</div>
+    <div class="out">Hola, Isa!<br>Tengo 22 años<br>PYTHON ES GENIAL<br>Python Es Genial<br>17<br>python es increíble</div>
+    <div class="tip"><div class="tip-ico">🌸</div><div class="tip-txt">Los f-strings son la forma moderna y recomendada de combinar texto con variables. Siempre úsalos.</div></div>
+  `,quiz:{q:'¿Qué imprime "hola".upper()?',opts:['hola','HOLA','Hola','hOLA'],correct:1}}
+ ]
+},
+{id:3,icon:'🔀',name:'Condicionales',desc:'Haz que tu código tome decisiones con if, elif y else.',xp:80,
+ lessons:[
+  {title:'if / elif / else',content:`
+    <p>Los condicionales le dan <strong>inteligencia</strong> a tu programa. Permiten ejecutar código solo cuando se cumple una condición.</p>
+    <div class="cb">edad = <span class="cn">22</span>
+
+<span class="ck">if</span> edad >= <span class="cn">18</span>:
+    <span class="cf">print</span>(<span class="cs">"Eres mayor de edad ✓"</span>)
+<span class="ck">elif</span> edad >= <span class="cn">13</span>:
+    <span class="cf">print</span>(<span class="cs">"Eres adolescente"</span>)
+<span class="ck">else</span>:
+    <span class="cf">print</span>(<span class="cs">"Eres menor de edad"</span>)</div>
+    <div class="out">Eres mayor de edad ✓</div>
+    <h3>Operadores de comparación</h3>
+    <div class="cb"><span class="cm"># == igual   != diferente</span>
+<span class="cm"># >  mayor   <  menor</span>
+<span class="cm"># >= mayor o igual   <= menor o igual</span>
+
+<span class="cm"># Operadores lógicos</span>
+<span class="ck">if</span> edad > <span class="cn">18</span> <span class="ck">and</span> edad < <span class="cn">30</span>:
+    <span class="cf">print</span>(<span class="cs">"Eres veinteañera 🌸"</span>)</div>
+    <div class="tip"><div class="tip-ico">⚠️</div><div class="tip-txt">¡Cuidado con la indentación! Python usa 4 espacios (o un tab) para definir bloques. Sin indentación correcta, habrá errores.</div></div>
+  `,quiz:{q:'¿Qué imprime "if 5 > 3: print(\'Sí\')"?',opts:['No','Sí','Error','Nada'],correct:1}},
+  {title:'Condicional ternario',content:`
+    <p>Python tiene una forma elegante de escribir condicionales en una sola línea.</p>
+    <div class="cb"><span class="cm"># Forma larga</span>
+nota = <span class="cn">85</span>
+<span class="ck">if</span> nota >= <span class="cn">60</span>:
+    resultado = <span class="cs">"Aprobado"</span>
+<span class="ck">else</span>:
+    resultado = <span class="cs">"Reprobado"</span>
+
+<span class="cm"># Forma corta (ternario)</span>
+resultado = <span class="cs">"Aprobado"</span> <span class="ck">if</span> nota >= <span class="cn">60</span> <span class="ck">else</span> <span class="cs">"Reprobado"</span>
+<span class="cf">print</span>(resultado)   <span class="cm"># Aprobado</span></div>
+    <div class="out">Aprobado</div>
+    <div class="tip"><div class="tip-ico">💜</div><div class="tip-txt">El ternario es muy elegante para condiciones simples. Para condiciones complejas, prefiere el formato largo para mayor claridad.</div></div>
+  `,quiz:{q:'¿Qué es "x if condicion else y"?',opts:['Un bucle','Un operador ternario','Una función','Una lista'],correct:1}}
+ ]
+},
+{id:4,icon:'🔄',name:'Ciclos',desc:'Repite acciones con for y while sin repetir código.',xp:90,
+ lessons:[
+  {title:'El ciclo for',content:`
+    <p>El ciclo <code class="tip-txt code">for</code> repite una acción para cada elemento de una colección.</p>
+    <div class="cb">frutas = [<span class="cs">"🍓 fresa"</span>, <span class="cs">"🫐 arándano"</span>, <span class="cs">"🍑 durazno"</span>]
+
+<span class="ck">for</span> fruta <span class="ck">in</span> frutas:
+    <span class="cf">print</span>(<span class="cs">f"Me encanta: {fruta}"</span>)
+
+<span class="cm"># Con range()</span>
+<span class="ck">for</span> i <span class="ck">in</span> <span class="cf">range</span>(<span class="cn">5</span>):
+    <span class="cf">print</span>(i, end=<span class="cs">" "</span>)   <span class="cm"># 0 1 2 3 4</span>
+
+<span class="cm"># Con enumerate (índice + valor)</span>
+<span class="ck">for</span> idx, fruta <span class="ck">in</span> <span class="cf">enumerate</span>(frutas, <span class="cn">1</span>):
+    <span class="cf">print</span>(<span class="cs">f"{idx}. {fruta}"</span>)</div>
+    <div class="out">Me encanta: 🍓 fresa<br>Me encanta: 🫐 arándano<br>Me encanta: 🍑 durazno<br>0 1 2 3 4<br>1. 🍓 fresa<br>2. 🫐 arándano<br>3. 🍑 durazno</div>
+  `,quiz:{q:'¿Qué genera range(3)?',opts:['1, 2, 3','0, 1, 2, 3','0, 1, 2','1, 2'],correct:2}},
+  {title:'El ciclo while',content:`
+    <p>El ciclo <code class="tip-txt code">while</code> repite mientras una condición sea verdadera.</p>
+    <div class="cb">contador = <span class="cn">1</span>
+<span class="ck">while</span> contador <= <span class="cn">5</span>:
+    <span class="cf">print</span>(<span class="cs">f"Intento {contador}"</span>)
+    contador += <span class="cn">1</span>   <span class="cm"># ¡importante! evitar bucle infinito</span>
+
+<span class="cf">print</span>(<span class="cs">"¡Completado! 🎉"</span>)
+
+<span class="cm"># break y continue</span>
+<span class="ck">for</span> n <span class="ck">in</span> <span class="cf">range</span>(<span class="cn">10</span>):
+    <span class="ck">if</span> n == <span class="cn">3</span>: <span class="ck">continue</span>   <span class="cm"># salta el 3</span>
+    <span class="ck">if</span> n == <span class="cn">6</span>: <span class="ck">break</span>      <span class="cm"># para en 6</span>
+    <span class="cf">print</span>(n, end=<span class="cs">" "</span>)</div>
+    <div class="out">Intento 1<br>Intento 2<br>Intento 3<br>Intento 4<br>Intento 5<br>¡Completado! 🎉<br>0 1 2 4 5</div>
+    <div class="tip"><div class="tip-ico">⚠️</div><div class="tip-txt">¡Cuidado con los bucles infinitos! Siempre asegúrate de que la condición del while eventualmente sea False.</div></div>
+  `,quiz:{q:'¿Qué hace "break" dentro de un bucle?',opts:['Lo reinicia','Lo pausa','Lo termina inmediatamente','Continúa al siguiente'],correct:2}}
+ ]
+},
+{id:5,icon:'⚙️',name:'Funciones',desc:'Crea bloques de código reutilizables y elegantes.',xp:100,
+ lessons:[
+  {title:'Definir y llamar funciones',content:`
+    <p>Las funciones son como <strong>recetas</strong>: las defines una vez y las usas cuantas veces quieras.</p>
+    <div class="cb"><span class="cm"># Definir una función</span>
+<span class="ck">def</span> <span class="cf">saludar</span>(nombre):
+    <span class="ck">return</span> <span class="cs">f"¡Hola, {nombre}! 🌸"</span>
+
+<span class="cm"># Llamar la función</span>
+mensaje = <span class="cf">saludar</span>(<span class="cs">"Isa"</span>)
+<span class="cf">print</span>(mensaje)
+
+<span class="cm"># Función con múltiples parámetros</span>
+<span class="ck">def</span> <span class="cf">sumar</span>(a, b):
+    <span class="ck">return</span> a + b
+
+<span class="cf">print</span>(<span class="cf">sumar</span>(<span class="cn">5</span>, <span class="cn">3</span>))   <span class="cm"># 8</span></div>
+    <div class="out">¡Hola, Isa! 🌸<br>8</div>
+  `,quiz:{q:'¿Qué palabra se usa para devolver un valor en una función?',opts:['give','send','return','output'],correct:2}},
+  {title:'Parámetros avanzados',content:`
+    <p>Las funciones en Python tienen features muy poderosas para manejar parámetros.</p>
+    <div class="cb"><span class="cm"># Valores por defecto</span>
+<span class="ck">def</span> <span class="cf">saludar</span>(nombre, emoji=<span class="cs">"🌸"</span>):
+    <span class="ck">return</span> <span class="cs">f"Hola {nombre} {emoji}"</span>
+
+<span class="cf">print</span>(<span class="cf">saludar</span>(<span class="cs">"Isa"</span>))          <span class="cm"># Hola Isa 🌸</span>
+<span class="cf">print</span>(<span class="cf">saludar</span>(<span class="cs">"Isa"</span>, <span class="cs">"💜"</span>))    <span class="cm"># Hola Isa 💜</span>
+
+<span class="cm"># *args — cantidad variable de argumentos</span>
+<span class="ck">def</span> <span class="cf">suma_todo</span>(*numeros):
+    <span class="ck">return</span> <span class="cf">sum</span>(numeros)
+
+<span class="cf">print</span>(<span class="cf">suma_todo</span>(<span class="cn">1</span>, <span class="cn">2</span>, <span class="cn">3</span>, <span class="cn">4</span>, <span class="cn">5</span>))   <span class="cm"># 15</span>
+
+<span class="cm"># Lambda (función anónima)</span>
+cuadrado = <span class="ck">lambda</span> x: x ** <span class="cn">2</span>
+<span class="cf">print</span>(<span class="cf">cuadrado</span>(<span class="cn">7</span>))   <span class="cm"># 49</span></div>
+    <div class="out">Hola Isa 🌸<br>Hola Isa 💜<br>15<br>49</div>
+  `,quiz:{q:'¿Qué hace lambda x: x * 2?',opts:['Define una clase','Crea una lista','Define una función anónima','Importa un módulo'],correct:2}}
+ ]
+},
+{id:6,icon:'📝',name:'Listas',desc:'Colecciones ordenadas, mutables y poderosas.',xp:90,
+ lessons:[
+  {title:'Crear y manipular listas',content:`
+    <p>Las listas son colecciones ordenadas y modificables. Son una de las estructuras más usadas en Python.</p>
+    <div class="cb">hobbies = [<span class="cs">"leer"</span>, <span class="cs">"programar"</span>, <span class="cs">"diseñar"</span>]
+
+<span class="cm"># Acceder por índice (empieza en 0)</span>
+<span class="cf">print</span>(hobbies[<span class="cn">0</span>])     <span class="cm"># leer</span>
+<span class="cf">print</span>(hobbies[-<span class="cn">1</span>])    <span class="cm"># diseñar (último)</span>
+
+<span class="cm"># Métodos principales</span>
+hobbies.<span class="cf">append</span>(<span class="cs">"bailar"</span>)  <span class="cm"># agrega al final</span>
+hobbies.<span class="cf">insert</span>(<span class="cn">1</span>, <span class="cs">"música"</span>)  <span class="cm"># inserta en posición</span>
+hobbies.<span class="cf">remove</span>(<span class="cs">"leer"</span>)   <span class="cm"># elimina elemento</span>
+<span class="cf">print</span>(<span class="cf">len</span>(hobbies))      <span class="cm"># longitud</span>
+<span class="cf">print</span>(<span class="cf">sorted</span>(hobbies))   <span class="cm"># ordenar</span></div>
+    <div class="out">leer<br>diseñar<br>4</div>
+    <div class="tip"><div class="tip-ico">✨</div><div class="tip-txt">List comprehension: crea listas en una línea. <code>cuadrados = [x**2 for x in range(5)]</code> → [0, 1, 4, 9, 16]</div></div>
+  `,quiz:{q:'¿Qué índice tiene el primer elemento de una lista?',opts:['1','-1','0','Ninguno'],correct:2}},
+  {title:'Slicing y list comprehension',content:`
+    <p>El slicing y las comprensiones de lista son herramientas muy poderosas y elegantes de Python.</p>
+    <div class="cb">nums = [<span class="cn">0</span>, <span class="cn">1</span>, <span class="cn">2</span>, <span class="cn">3</span>, <span class="cn">4</span>, <span class="cn">5</span>, <span class="cn">6</span>, <span class="cn">7</span>, <span class="cn">8</span>, <span class="cn">9</span>]
+
+<span class="cm"># Slicing [inicio:fin:paso]</span>
+<span class="cf">print</span>(nums[<span class="cn">2</span>:<span class="cn">6</span>])     <span class="cm"># [2, 3, 4, 5]</span>
+<span class="cf">print</span>(nums[::<span class="cn">2</span>])     <span class="cm"># [0, 2, 4, 6, 8] (pares)</span>
+<span class="cf">print</span>(nums[::-<span class="cn">1</span>])    <span class="cm"># [9, 8, 7, ... 0] (invertida)</span>
+
+<span class="cm"># List comprehension</span>
+pares = [x <span class="ck">for</span> x <span class="ck">in</span> nums <span class="ck">if</span> x % <span class="cn">2</span> == <span class="cn">0</span>]
+cuadrados = [x**<span class="cn">2</span> <span class="ck">for</span> x <span class="ck">in</span> <span class="cf">range</span>(<span class="cn">5</span>)]
+<span class="cf">print</span>(pares)      <span class="cm"># [0, 2, 4, 6, 8]</span>
+<span class="cf">print</span>(cuadrados)  <span class="cm"># [0, 1, 4, 9, 16]</span></div>
+    <div class="out">[2, 3, 4, 5]<br>[0, 2, 4, 6, 8]<br>[9, 8, 7, 6, 5, 4, 3, 2, 1, 0]<br>[0, 2, 4, 6, 8]<br>[0, 1, 4, 9, 16]</div>
+  `,quiz:{q:'¿Qué hace [1,2,3,4,5][::-1]?',opts:['[5,4,3,2,1]','[1,2,3]','Error','[2,4]'],correct:0}}
+ ]
+},
+{id:7,icon:'📚',name:'Diccionarios',desc:'Organiza datos con pares clave-valor de forma eficiente.',xp:100,
+ lessons:[
+  {title:'Crear y usar diccionarios',content:`
+    <p>Los diccionarios almacenan datos como pares <strong>clave: valor</strong>, como un contacto en tu teléfono.</p>
+    <div class="cb">perfil = {
+    <span class="cs">"nombre"</span>: <span class="cs">"Isabel"</span>,
+    <span class="cs">"edad"</span>: <span class="cn">22</span>,
+    <span class="cs">"lenguaje"</span>: <span class="cs">"Python"</span>,
+    <span class="cs">"activo"</span>: <span class="ck">True</span>
+}
+
+<span class="cm"># Acceder</span>
+<span class="cf">print</span>(perfil[<span class="cs">"nombre"</span>])         <span class="cm"># Isabel</span>
+<span class="cf">print</span>(perfil.<span class="cf">get</span>(<span class="cs">"ciudad"</span>, <span class="cs">"N/A"</span>))  <span class="cm"># N/A (seguro)</span>
+
+<span class="cm"># Modificar y agregar</span>
+perfil[<span class="cs">"ciudad"</span>] = <span class="cs">"México"</span>
+perfil[<span class="cs">"edad"</span>] = <span class="cn">23</span>
+
+<span class="cm"># Recorrer</span>
+<span class="ck">for</span> clave, valor <span class="ck">in</span> perfil.<span class="cf">items</span>():
+    <span class="cf">print</span>(<span class="cs">f"{clave}: {valor}"</span>)</div>
+    <div class="out">Isabel<br>N/A<br>nombre: Isabel<br>edad: 23<br>lenguaje: Python<br>activo: True<br>ciudad: México</div>
+  `,quiz:{q:'¿Qué método accede a una clave de forma segura (sin error si no existe)?',opts:['.access()','[ ]','.get()','dict()'],correct:2}},
+  {title:'Operaciones avanzadas',content:`
+    <p>Diccionarios anidados y dict comprehension hacen tu código más poderoso.</p>
+    <div class="cb"><span class="cm"># Diccionario anidado</span>
+usuarios = {
+    <span class="cs">"isa"</span>: {<span class="cs">"xp"</span>: <span class="cn">500</span>, <span class="cs">"nivel"</span>: <span class="cn">3</span>},
+    <span class="cs">"ana"</span>: {<span class="cs">"xp"</span>: <span class="cn">200</span>, <span class="cs">"nivel"</span>: <span class="cn">1</span>}
+}
+<span class="cf">print</span>(usuarios[<span class="cs">"isa"</span>][<span class="cs">"nivel"</span>])   <span class="cm"># 3</span>
+
+<span class="cm"># Dict comprehension</span>
+cuadrados = {x: x**<span class="cn">2</span> <span class="ck">for</span> x <span class="ck">in</span> <span class="cf">range</span>(<span class="cn">5</span>)}
+<span class="cm"># {0:0, 1:1, 2:4, 3:9, 4:16}</span>
+
+<span class="cm"># Métodos útiles</span>
+<span class="cf">print</span>(<span class="cf">list</span>(usuarios.<span class="cf">keys</span>()))    <span class="cm"># ['isa', 'ana']</span>
+<span class="cf">print</span>(<span class="cf">list</span>(usuarios.<span class="cf">values</span>()))  <span class="cm"># [{...}, {...}]</span></div>
+    <div class="out">3<br>['isa', 'ana']</div>
+  `,quiz:{q:'¿Cómo accedes al nivel de "isa" en usuarios["isa"]["nivel"]?',opts:['usuarios.isa.nivel','usuarios["isa"]["nivel"]','usuarios[isa][nivel]','isa.nivel'],correct:1}}
+ ]
+},
+{id:8,icon:'🚀',name:'Proyectos prácticos',desc:'Construye calculadoras, juegos y más aplicaciones reales.',xp:150,
+ lessons:[
+  {title:'Calculadora interactiva',content:`
+    <p>Vamos a construir una calculadora funcional usando todo lo aprendido.</p>
+    <div class="cb"><span class="ck">def</span> <span class="cf">calculadora</span>(a, operacion, b):
+    <span class="cs">"""Calcula el resultado de dos números."""</span>
+    operaciones = {
+        <span class="cs">"+"</span>: a + b,
+        <span class="cs">"-"</span>: a - b,
+        <span class="cs">"*"</span>: a * b,
+        <span class="cs">"/"</span>: a / b <span class="ck">if</span> b != <span class="cn">0</span> <span class="ck">else</span> <span class="cs">"Error: división entre cero"</span>
+    }
+    <span class="ck">return</span> operaciones.<span class="cf">get</span>(operacion, <span class="cs">"Operación no válida"</span>)
+
+<span class="cm"># Pruebas</span>
+<span class="cf">print</span>(<span class="cf">calculadora</span>(<span class="cn">10</span>, <span class="cs">"+"</span>, <span class="cn">5</span>))   <span class="cm"># 15</span>
+<span class="cf">print</span>(<span class="cf">calculadora</span>(<span class="cn">10</span>, <span class="cs">"/"</span>, <span class="cn">0</span>))   <span class="cm"># Error: división entre cero</span>
+<span class="cf">print</span>(<span class="cf">calculadora</span>(<span class="cn">3</span>, <span class="cs">"**"</span>, <span class="cn">2</span>))  <span class="cm"># Operación no válida</span></div>
+    <div class="out">15<br>Error: división entre cero<br>Operación no válida</div>
+  `,quiz:{q:'¿Qué hace el operador ** en Python?',opts:['División','Módulo','Potencia','Concatenación'],correct:2}},
+  {title:'Juego: adivina el número',content:`
+    <p>Construye un juego completo usando ciclos, condicionalesde y funciones.</p>
+    <div class="cb"><span class="ck">import</span> random
+
+<span class="ck">def</span> <span class="cf">juego_adivina</span>():
+    numero = random.<span class="cf">randint</span>(<span class="cn">1</span>, <span class="cn">100</span>)
+    intentos = <span class="cn">0</span>
+    max_intentos = <span class="cn">7</span>
+
+    <span class="cf">print</span>(<span class="cs">"🎮 Adivina el número (1-100)"</span>)
+
+    <span class="ck">while</span> intentos < max_intentos:
+        intentos += <span class="cn">1</span>
+        <span class="cm"># En la plataforma usamos input fijo para demo</span>
+        intento = <span class="cf">int</span>(<span class="cf">input</span>(<span class="cs">f"Intento {intentos}/{max_intentos}: "</span>))
+
+        <span class="ck">if</span> intento < numero:
+            <span class="cf">print</span>(<span class="cs">"📈 Más alto"</span>)
+        <span class="ck">elif</span> intento > numero:
+            <span class="cf">print</span>(<span class="cs">"📉 Más bajo"</span>)
+        <span class="ck">else</span>:
+            <span class="cf">print</span>(<span class="cs">f"🎉 ¡Correcto en {intentos} intentos!"</span>)
+            <span class="ck">return</span>
+
+    <span class="cf">print</span>(<span class="cs">f"😔 Era el {numero}"</span>)
+
+<span class="cf">juego_adivina</span>()</div>
+    <div class="tip"><div class="tip-ico">🚀</div><div class="tip-txt">Este proyecto usa <code>random</code>, funciones, ciclos y condicionales. ¡Felicitaciones, ya puedes construir tu primer juego real!</div></div>
+  `,quiz:{q:'¿Qué importamos para generar números aleatorios?',opts:['math','numbers','random','chance'],correct:2}}
+ ]
+},
+{id:9,icon:'✨',name:'Buenas prácticas',desc:'Escribe código limpio, legible y profesional como una pro.',xp:80,
+ lessons:[
+  {title:'PEP 8 — El estándar de Python',content:`
+    <p>PEP 8 es la guía de estilo oficial de Python. Seguirla hace tu código más legible y profesional.</p>
+    <div class="cb"><span class="cm"># ✗ Mal estilo</span>
+x=<span class="cn">5</span>;y=<span class="cn">10</span>
+<span class="ck">def</span> <span class="cf">fn</span>(a,b): <span class="ck">return</span> a+b
+
+<span class="cm"># ✓ Buen estilo</span>
+x = <span class="cn">5</span>
+y = <span class="cn">10</span>
+
+<span class="ck">def</span> <span class="cf">sumar_numeros</span>(numero_a, numero_b):
+    <span class="cs">"""Suma dos números y retorna el resultado."""</span>
+    <span class="ck">return</span> numero_a + numero_b
+
+<span class="cm"># Constantes en MAYÚSCULAS</span>
+MAX_INTENTOS = <span class="cn">7</span>
+PI = <span class="cn">3.14159</span></div>
+    <h3>Reglas clave de PEP 8</h3>
+    <ul>
+      <li>Usa 4 espacios para indentación (no tabs)</li>
+      <li>Nombres descriptivos: <code style="font-family:var(--font-code);font-size:.78rem;color:var(--lav)">calcular_promedio()</code> no <code style="font-family:var(--font-code);font-size:.78rem;color:var(--rose)">cp()</code></li>
+      <li>Líneas máximo de 79 caracteres</li>
+      <li>Espacios alrededor de operadores: <code style="font-family:var(--font-code);font-size:.78rem;color:var(--lav)">x = 5</code> no <code style="font-family:var(--font-code);font-size:.78rem;color:var(--rose)">x=5</code></li>
+      <li>Docstrings en todas las funciones</li>
+    </ul>
+  `,quiz:{q:'¿Cuántos espacios recomienda PEP 8 para indentación?',opts:['2','3','4','8'],correct:2}},
+  {title:'Manejo de errores',content:`
+    <p>El manejo de errores hace tu programa robusto y amigable.</p>
+    <div class="cb"><span class="cm"># try / except / finally</span>
+<span class="ck">def</span> <span class="cf">dividir</span>(a, b):
+    <span class="ck">try</span>:
+        resultado = a / b
+        <span class="ck">return</span> resultado
+    <span class="ck">except</span> ZeroDivisionError:
+        <span class="ck">return</span> <span class="cs">"Error: no puedes dividir entre cero 🚫"</span>
+    <span class="ck">except</span> TypeError:
+        <span class="ck">return</span> <span class="cs">"Error: los argumentos deben ser números"</span>
+    <span class="ck">finally</span>:
+        <span class="cf">print</span>(<span class="cs">"Operación completada"</span>)
+
+<span class="cf">print</span>(<span class="cf">dividir</span>(<span class="cn">10</span>, <span class="cn">2</span>))   <span class="cm"># 5.0</span>
+<span class="cf">print</span>(<span class="cf">dividir</span>(<span class="cn">10</span>, <span class="cn">0</span>))   <span class="cm"># Error</span></div>
+    <div class="out">Operación completada<br>5.0<br>Operación completada<br>Error: no puedes dividir entre cero 🚫</div>
+    <div class="tip"><div class="tip-ico">💜</div><div class="tip-txt">El bloque <code>finally</code> siempre se ejecuta, sin importar si hubo error. Ideal para cerrar archivos o conexiones.</div></div>
+  `,quiz:{q:'¿Qué bloque se ejecuta siempre, haya o no error?',opts:['try','except','finally','else'],correct:2}}
+ ]
+}
+];
+
+/* ══════════════════════════════════════════════
+   DATA — CHALLENGES
+══════════════════════════════════════════════ */
+const CHALLENGES = [
+  {level:'easy',title:'¡Tu primer print!',desc:'Imprime exactamente: "¡Hola! Soy Isa y amo Python 🐍"',xp:25,
+   expected:'¡Hola! Soy Isa y amo Python 🐍',
+   hint:'Usa: print("¡Hola! Soy Isa y amo Python 🐍")',
+   starter:'# Escribe tu código aquí\n'},
+  {level:'easy',title:'Suma mágica',desc:'Crea dos variables a = 15 y b = 27, luego imprime su suma.',xp:25,
+   expected:'42',hint:'print(a + b)',starter:'a = \nb = \nprint( )'},
+  {level:'easy',title:'Mi presentación',desc:'Crea variables nombre, edad y ciudad. Luego imprime con f-string: "Me llamo [nombre], tengo [edad] años y vivo en [ciudad]."',xp:30,
+   expected:'Me llamo',hint:'Usa f"Me llamo {nombre}, tengo {edad} años y vivo en {ciudad}."',
+   starter:'nombre = ""\nedad = \nciudad = ""\nprint(f"")'},
+  {level:'easy',title:'Celsius a Fahrenheit',desc:'Crea una variable celsius = 25 y conviértela a Fahrenheit. Fórmula: F = (C × 9/5) + 32. Imprime el resultado.',xp:30,
+   expected:'77.0',hint:'fahrenheit = (celsius * 9/5) + 32',starter:'celsius = 25\n# Tu conversión aquí\n'},
+  {level:'easy',title:'Contar hasta 5',desc:'Usa un ciclo for para imprimir los números del 1 al 5, uno por línea.',xp:25,
+   expected:'1\n2\n3\n4\n5',hint:'for i in range(1, 6):',starter:'# Tu ciclo aquí\n'},
+  {level:'medium',title:'Par o impar',desc:'Crea una función es_par(n) que retorne True si n es par, False si no. Imprime el resultado para n=8 y n=7.',xp:40,
+   expected:'True\nFalse',hint:'Usa el operador módulo: n % 2 == 0',
+   starter:'def es_par(n):\n    # Tu código\n    pass\n\nprint(es_par(8))\nprint(es_par(7))'},
+  {level:'medium',title:'Cuenta regresiva',desc:'Imprime cuenta regresiva de 5 hasta 1 y luego "🚀 ¡Despegue!".',xp:35,
+   expected:'5\n4\n3\n2\n1\n🚀 ¡Despegue!',hint:'Usa range(5, 0, -1)',
+   starter:'# Cuenta regresiva\n'},
+  {level:'medium',title:'Promedio de lista',desc:'Calcula e imprime el promedio de: [85, 92, 78, 95, 88]. Resultado esperado: 87.6',xp:45,
+   expected:'87.6',hint:'Usa sum(lista) / len(lista)',
+   starter:'notas = [85, 92, 78, 95, 88]\n# Calcula el promedio\n'},
+  {level:'medium',title:'Filtra pares',desc:'Dada la lista [1,2,3,4,5,6,7,8,9,10], crea una nueva lista solo con los pares usando list comprehension e imprímela.',xp:45,
+   expected:'[2, 4, 6, 8, 10]',hint:'pares = [x for x in lista if x % 2 == 0]',
+   starter:'nums = [1,2,3,4,5,6,7,8,9,10]\n# List comprehension aquí\n'},
+  {level:'medium',title:'Invertir string',desc:'Crea una función invertir(texto) que retorne el string al revés. Prueba con "Python". Debe imprimir "nohtyP".',xp:40,
+   expected:'nohtyP',hint:'En Python puedes invertir con texto[::-1]',
+   starter:'def invertir(texto):\n    # Tu código\n    pass\n\nprint(invertir("Python"))'},
+  {level:'hard',title:'Fibonacci',desc:'Crea función fibonacci(n) que retorne lista con los primeros n números de Fibonacci. Prueba con n=8. Resultado: [0,1,1,2,3,5,8,13]',xp:70,
+   expected:'[0, 1, 1, 2, 3, 5, 8, 13]',hint:'Cada número es suma de los dos anteriores. Empieza con [0, 1]',
+   starter:'def fibonacci(n):\n    # Tu código\n    pass\n\nprint(fibonacci(8))'},
+  {level:'hard',title:'Palíndromo',desc:'Crea función es_palindromo(texto) que detecte si una palabra se lee igual al derecho y al revés (ignora mayúsculas). Prueba con "Anilina" (True) y "Python" (False).',xp:65,
+   expected:'True\nFalse',hint:'Compara texto.lower() con texto.lower()[::-1]',
+   starter:'def es_palindromo(texto):\n    # Tu código\n    pass\n\nprint(es_palindromo("Anilina"))\nprint(es_palindromo("Python"))'},
+  {level:'hard',title:'Diccionario de frecuencias',desc:'Crea función contar_letras(texto) que retorne un diccionario con la frecuencia de cada letra (sin espacios, en minúsculas). Prueba con "hola mundo".',xp:75,
+   expected:'h',hint:'Usa un diccionario vacío y recorre el texto. Ignora espacios.',
+   starter:'def contar_letras(texto):\n    # Tu código\n    pass\n\nresultado = contar_letras("hola mundo")\nprint(resultado)'},
+  {level:'hard',title:'Calculadora con historial',desc:'Crea una función calcular(a, op, b) que use +,-,*,/ y guarde el historial en una lista global. Haz 3 operaciones e imprime el historial.',xp:80,
+   expected:'historial',hint:'Usa una lista global y .append() para guardar cada operación.',
+   starter:'historial = []\n\ndef calcular(a, op, b):\n    # Tu código\n    pass\n\ncalcular(10, "+", 5)\ncalcular(20, "*", 3)\ncalcular(100, "/", 4)\nprint(historial)'},
+];
+
+/* ══════════════════════════════════════════════
+   DATA — BADGES
+══════════════════════════════════════════════ */
+const BADGES = [
+  {emoji:'🌱',name:'Primera línea',desc:'Completaste tu primera lección',id:'first_lesson'},
+  {emoji:'⚡',name:'Variables Pro',desc:'Completaste el módulo de variables',id:'mod_variables'},
+  {emoji:'🔥',name:'Racha 3 días',desc:'3 días seguidos aprendiendo',id:'streak_3'},
+  {emoji:'🎯',name:'Primer reto',desc:'Superaste tu primer reto',id:'first_challenge'},
+  {emoji:'🌸',name:'Tipos Maestra',desc:'Completaste tipos de datos',id:'mod_tipos'},
+  {emoji:'💜',name:'Constante',desc:'7 días de racha',id:'streak_7'},
+  {emoji:'🏅',name:'Retadora',desc:'10 retos superados',id:'challenges_10'},
+  {emoji:'🚀',name:'Proyectos',desc:'Completaste proyectos prácticos',id:'mod_proyectos'},
+  {emoji:'✨',name:'Código limpio',desc:'Completaste buenas prácticas',id:'mod_buenas'},
+  {emoji:'🎓',name:'Medio camino',desc:'5 módulos completados',id:'half_modules'},
+  {emoji:'💎',name:'XP 500',desc:'Acumulaste 500 XP',id:'xp_500'},
+  {emoji:'👑',name:'Python Queen',desc:'¡Completaste todos los módulos!',id:'all_modules'},
+];
+
+/* ══════════════════════════════════════════════
+   LEVELS
+══════════════════════════════════════════════ */
+const LEVELS = [
+  {level:1,name:'Principiante',xpNeeded:200},
+  {level:2,name:'Exploradora',xpNeeded:400},
+  {level:3,name:'Aprendiz',xpNeeded:700},
+  {level:4,name:'Intermedia',xpNeeded:1100},
+  {level:5,name:'Avanzada',xpNeeded:1600},
+  {level:6,name:'Experta',xpNeeded:2200},
+  {level:7,name:'Maestra',xpNeeded:3000},
+];
+
+/* ══════════════════════════════════════════════
+   STATE & PERSISTENCE
+══════════════════════════════════════════════ */
+const DEFAULT_STATE = {
+  xp:0, streak:1, lessonsCompleted:[], challengesSolved:[],
+  quizzesCorrect:0, badgesUnlocked:[], minutesLearning:0,
+  lastLogin: new Date().toDateString(),
+  activityLog:[], dailySolved:false
+};
+
+let S = loadState();
+let currentPage = 'home';
+let currentModuleIdx = null;
+let currentLessonIdx = null;
+let pyReady = false;
+let pyodide = null;
+const startTime = Date.now();
+
+function loadState(){
+  try{
+    const raw = localStorage.getItem('pyisa_state');
+    if(!raw) return JSON.parse(JSON.stringify(DEFAULT_STATE));
+    const s = JSON.parse(raw);
+    // Streak logic
+    const today = new Date().toDateString();
+    if(s.lastLogin !== today){
+      const last = new Date(s.lastLogin);
+      const now = new Date(today);
+      const diff = Math.round((now-last)/(1000*60*60*24));
+      if(diff === 1) s.streak = (s.streak||1) + 1;
+      else if(diff > 1) s.streak = 1;
+      s.lastLogin = today;
+      s.dailySolved = false;
+    }
+    return s;
+  }catch(e){return JSON.parse(JSON.stringify(DEFAULT_STATE));}
+}
+function saveState(){
+  S.minutesLearning += Math.floor((Date.now()-startTime)/60000);
+  localStorage.setItem('pyisa_state',JSON.stringify(S));
+}
+function logActivity(msg){
+  S.activityLog.unshift({msg,time:new Date().toLocaleString('es-MX',{hour:'2-digit',minute:'2-digit',day:'2-digit',month:'short'})});
+  S.activityLog = S.activityLog.slice(0,20);
+}
+
+/* ══════════════════════════════════════════════
+   CANVAS BG
+══════════════════════════════════════════════ */
+const C = document.getElementById('bgc');
+const cx = C.getContext('2d');
+let pts = [];
+function resC(){C.width=innerWidth;C.height=innerHeight;}
+resC(); addEventListener('resize',resC);
+class Pt{
+  constructor(){this.r();}
+  r(){this.x=Math.random()*C.width;this.y=Math.random()*C.height;this.s=Math.random()*2+.4;
+    this.vx=(Math.random()-.5)*.25;this.vy=(Math.random()-.5)*.25;
+    this.o=Math.random()*.35+.08;
+    const cl=['#c4b5fd','#f9a8d4','#e879f9','#a78bfa','#818cf8'];
+    this.c=cl[Math.floor(Math.random()*cl.length)];}
+  u(){this.x+=this.vx;this.y+=this.vy;if(this.x<0||this.x>C.width||this.y<0||this.y>C.height)this.r();}
+  d(){cx.beginPath();cx.arc(this.x,this.y,this.s,0,Math.PI*2);cx.fillStyle=this.c;cx.globalAlpha=this.o;cx.fill();cx.globalAlpha=1;}
+}
+for(let i=0;i<90;i++) pts.push(new Pt());
+function drawBg(){
+  cx.clearRect(0,0,C.width,C.height);
+  const g=cx.createRadialGradient(C.width*.5,C.height*.3,0,C.width*.5,C.height*.3,C.width*.75);
+  g.addColorStop(0,'rgba(124,58,237,.07)');g.addColorStop(.5,'rgba(232,121,249,.03)');g.addColorStop(1,'rgba(0,0,0,0)');
+  cx.fillStyle=g;cx.fillRect(0,0,C.width,C.height);
+  pts.forEach(p=>{p.u();p.d();});
+  requestAnimationFrame(drawBg);
+}
+drawBg();
+
+/* ══════════════════════════════════════════════
+   CURSOR
+══════════════════════════════════════════════ */
+const cur=document.getElementById('cur'),cur2=document.getElementById('cur2');
+let mx=0,my=0,rx2=0,ry2=0;
+document.addEventListener('mousemove',e=>{
+  mx=e.clientX;my=e.clientY;
+  cur.style.transform=`translate(${mx-5}px,${my-5}px)`;
+});
+(function animCur(){rx2+=(mx-rx2)*.1;ry2+=(my-ry2)*.1;cur2.style.transform=`translate(${rx2}px,${ry2}px)`;requestAnimationFrame(animCur);})();
+
+/* ══════════════════════════════════════════════
+   NAVIGATION
+══════════════════════════════════════════════ */
+function goTo(pg){
+  currentPage = pg;
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('pg-'+pg).classList.add('active');
+  document.querySelectorAll('.nav-pill').forEach(b=>b.classList.remove('active'));
+  const nav = document.querySelector(`.nav-pill[onclick="goTo('${pg}')"]`);
+  if(nav) nav.classList.add('active');
+  document.querySelectorAll('.mnav-btn').forEach(b=>b.classList.remove('on'));
+  const mnav = document.querySelector(`.mnav-btn[onclick="goTo('${pg}')"]`);
+  if(mnav) mnav.classList.add('on');
+  window.scrollTo({top:0,behavior:'smooth'});
+  if(pg==='learn'){renderLearnPage();}
+  if(pg==='challenges'){renderChallenges();}
+  if(pg==='achievements'){renderBadges();}
+  if(pg==='stats'){renderStats();}
+  saveState();
+}
+
+/* ══════════════════════════════════════════════
+   LEVEL SYSTEM
+══════════════════════════════════════════════ */
+function getLevel(){
+  for(let i=LEVELS.length-1;i>=0;i--){
+    if(S.xp>=LEVELS[i].xpNeeded) return LEVELS[i];
+  }
+  return LEVELS[0];
+}
+function getNextLevel(){
+  const cur = getLevel();
+  const idx = LEVELS.findIndex(l=>l.level===cur.level);
+  return LEVELS[idx+1] || cur;
+}
+function getLevelXpProgress(){
+  const cur = getLevel();
+  const next = getNextLevel();
+  if(cur.level===next.level) return 100;
+  const base = cur.xpNeeded;
+  const needed = next.xpNeeded - base;
+  const progress = S.xp - base;
+  return Math.min(Math.round((progress/needed)*100),100);
+}
+function getLevelXpForBar(){
+  const cur = getLevel();
+  const next = getNextLevel();
+  return {cur:S.xp-cur.xpNeeded, needed: next.xpNeeded-cur.xpNeeded};
+}
+function addXP(amount){
+  const oldLevel = getLevel().level;
+  S.xp += amount;
+  const newLevel = getLevel().level;
+  updateNavXP();
+  if(newLevel > oldLevel){
+    setTimeout(()=>celebrate(`¡Subiste al nivel ${newLevel}!`,`Ahora eres: ${getLevel().name} 🌸`,`Nivel ${newLevel}!`,'⭐'),400);
+  }
+  checkBadgeConditions();
+  saveState();
+}
+function updateNavXP(){
+  document.getElementById('navXpLabel').textContent = S.xp;
+  document.getElementById('navStreak').textContent = S.streak;
+  const pct = getLevelXpProgress();
+  document.getElementById('navXpFill').style.width = pct+'%';
+}
+
+/* ══════════════════════════════════════════════
+   LEARN PAGE
+══════════════════════════════════════════════ */
+function renderLearnPage(){
+  const lvl = getLevel();
+  const next = getNextLevel();
+  const {cur,needed} = getLevelXpForBar();
+  document.getElementById('lvlBadge').textContent = `⭐ Nivel ${lvl.level} — ${lvl.name}`;
+  document.getElementById('xpDisplay').textContent = S.xp;
+  document.getElementById('xpNextLevel').textContent = next.xpNeeded;
+  document.getElementById('lvlCur').textContent = `Nivel ${lvl.level}`;
+  document.getElementById('lvlNext').textContent = `Nivel ${next.level}`;
+  setTimeout(()=>{
+    document.getElementById('mainBar').style.width = getLevelXpProgress()+'%';
+  },300);
+
+  // Next reward
+  const unsolvedModule = MODULES.find(m=>!isModuleDone(m.id));
+  document.getElementById('nextRewardLabel').textContent = unsolvedModule
+    ? `Completa "${unsolvedModule.name}" (+${unsolvedModule.xp} XP)`
+    : '¡Completaste todos los módulos! 🎉';
+
+  // Roadmap
+  const rm = document.getElementById('roadmap');
+  rm.innerHTML = MODULES.map((m,i)=>{
+    const done = isModuleDone(m.id);
+    const active = !done && (i===0 || isModuleDone(MODULES[i-1].id));
+    const cls = done?'done':active?'active':'';
+    return `<div class="rm-item ${cls}">
+      <div class="rm-dot">${done?'✓':m.icon}</div>
+      <div class="rm-info">
+        <div class="rm-title">${m.name}</div>
+        <div class="rm-sub">${done?'Completado ✓':active?'En progreso':'Bloqueado 🔒'} · +${m.xp} XP · ${m.lessons.length} lecciones</div>
+      </div>
+    </div>`;
+  }).join('');
+
+  // Modules grid
+  const grid = document.getElementById('modGrid');
+  grid.innerHTML = MODULES.map((m,i)=>{
+    const done = isModuleDone(m.id);
+    const accessible = done || i===0 || isModuleDone(MODULES[i-1].id);
+    const progress = getModuleProgress(m.id);
+    return `<div class="mod-card ${done?'done':''} ${accessible?'':'locked'}"
+      onclick="${accessible?`openModule(${i})`:'showToast(\"🔒 Completa el módulo anterior primero\")'}">
+      <span class="mod-icon">${m.icon}</span>
+      <div class="mod-name">${m.name}</div>
+      <div class="mod-desc">${m.desc}</div>
+      <div class="mod-footer">
+        <span class="mod-xp">+${m.xp} XP</span>
+        <span class="mod-badge ${done?'badge-done':accessible?'badge-active':'badge-locked'}">
+          ${done?'✓ Completado':accessible?'Disponible':'🔒 Bloqueado'}
+        </span>
+      </div>
+      ${accessible?`<div class="mod-pbar"><div class="mod-pbar-fill" style="width:${progress}%"></div></div>
+      <div class="lessons-count">${getLessonsDoneForModule(m.id)}/${m.lessons.length} lecciones</div>`:''}
+    </div>`;
+  }).join('');
+}
+function isModuleDone(moduleId){
+  const m = MODULES[moduleId];
+  return m.lessons.every((_,li)=>S.lessonsCompleted.includes(`${moduleId}_${li}`));
+}
+function getModuleProgress(moduleId){
+  const m = MODULES[moduleId];
+  const done = m.lessons.filter((_,li)=>S.lessonsCompleted.includes(`${moduleId}_${li}`)).length;
+  return Math.round((done/m.lessons.length)*100);
+}
+function getLessonsDoneForModule(moduleId){
+  const m = MODULES[moduleId];
+  return m.lessons.filter((_,li)=>S.lessonsCompleted.includes(`${moduleId}_${li}`)).length;
+}
+
+/* ══════════════════════════════════════════════
+   LESSON MODAL
+══════════════════════════════════════════════ */
+function openModule(mIdx){
+  currentModuleIdx = mIdx;
+  currentLessonIdx = 0;
+  openLesson(mIdx, 0);
+}
+function openLesson(mIdx, lIdx){
+  const mod = MODULES[mIdx];
+  const lessons = mod.lessons;
+  const lessonKey = `${mIdx}_${lIdx}`;
+  const done = S.lessonsCompleted.includes(lessonKey);
+
+  // Build tabs
+  const tabsEl = document.getElementById('lTabs');
+  tabsEl.innerHTML = lessons.map((l,i)=>`
+    <button class="ltab ${i===lIdx?'on':''}" onclick="openLesson(${mIdx},${i})">${i+1}. ${l.title.substring(0,18)}${l.title.length>18?'…':''}</button>
+  `).join('');
+
+  // Build panels
+  const panelsEl = document.getElementById('lPanels');
+  panelsEl.innerHTML = lessons.map((l,i)=>`
+    <div class="ltab-panel ${i===lIdx?'on':''}" id="lp${i}">
+      <div class="les-tag">Módulo ${mIdx+1} · Lección ${i+1} · +${Math.round(mod.xp/lessons.length)} XP</div>
+      <h2 class="les-title">${mod.icon} ${l.title}</h2>
+      <div class="les-body">${l.content}</div>
+      ${l.quiz?buildQuiz(l.quiz,`${mIdx}_${i}`):''}
+    </div>
+  `).join('');
+
+  // Actions
+  const actEl = document.getElementById('lActions');
+  const xpPerLesson = Math.round(mod.xp/lessons.length);
+  actEl.innerHTML = `
+    <button class="btn" onclick="completeLesson(${mIdx},${lIdx},${xpPerLesson})" ${done?'disabled style="opacity:.5;cursor:not-allowed"':''} style="font-size:.92rem;padding:14px 32px;">
+      ${done?'✓ Lección completada':`✓ Marcar completada (+${xpPerLesson} XP)`}
+    </button>
+    ${lIdx<lessons.length-1?`<button class="btn-sec" onclick="openLesson(${mIdx},${lIdx+1})">Siguiente lección →</button>`:''}
+    <button class="btn-sec" onclick="closeLesson()">Cerrar</button>
+  `;
+
+  document.getElementById('lessonModal').classList.add('open');
+  document.body.style.overflow='hidden';
+}
+function buildQuiz(quiz,key){
+  const done = S.lessonsCompleted.includes(key);
+  return `<div class="quiz-wrap">
+    <div class="quiz-q">🧠 Quiz: ${quiz.q}</div>
+    <div class="quiz-opts">
+      ${quiz.opts.map((o,i)=>`
+        <button class="quiz-opt" onclick="answerQuiz(this,${i},${quiz.correct},'${key}')">${o}</button>
+      `).join('')}
+    </div>
+    <div class="quiz-feedback" id="qf_${key}"></div>
+  </div>`;
+}
+function answerQuiz(btn,idx,correct,key){
+  const container = btn.closest('.quiz-opts');
+  const fb = document.getElementById('qf_'+key);
+  if(container.querySelector('.correct')||container.querySelector('.wrong')) return;
+  if(idx===correct){
+    btn.classList.add('correct');
+    fb.className='quiz-feedback qf-ok';fb.style.display='block';
+    fb.textContent='🎉 ¡Correcto! Muy bien, Isa.';
+    S.quizzesCorrect++;saveState();
+  }else{
+    btn.classList.add('wrong');
+    container.querySelectorAll('.quiz-opt')[correct].classList.add('correct');
+    fb.className='quiz-feedback qf-bad';fb.style.display='block';
+    fb.textContent=`💡 No del todo. La respuesta correcta es: "${MODULES[currentModuleIdx].lessons[currentLessonIdx].quiz.opts[correct]}"`;
+  }
+}
+function completeLesson(mIdx,lIdx,xp){
+  const key = `${mIdx}_${lIdx}`;
+  if(S.lessonsCompleted.includes(key)) return;
+  S.lessonsCompleted.push(key);
+  logActivity(`✅ Lección completada: ${MODULES[mIdx].lessons[lIdx].title}`);
+  addXP(xp);
+  const modDone = isModuleDone(mIdx);
+  if(modDone){
+    logActivity(`🏆 Módulo completado: ${MODULES[mIdx].name}`);
+    checkBadgeConditions();
+  }
+  closeLesson();
+  setTimeout(()=>{
+    celebrate(modDone?`¡Módulo completado!`:'¡Lección completada!',
+      modDone?`Completaste: ${MODULES[mIdx].name} 🌟`:`${MODULES[mIdx].lessons[lIdx].title}`,
+      `+${xp} XP`, modDone?'🏆':'🎉');
+  },200);
+  renderLearnPage();
+}
+function closeLesson(){
+  document.getElementById('lessonModal').classList.remove('open');
+  document.body.style.overflow='';
+}
+
+/* ══════════════════════════════════════════════
+   PYODIDE (Python runner)
+══════════════════════════════════════════════ */
+async function loadPyodide_(){
+  try{
+    const script = document.createElement('script');
+    script.src = 'https://cdn.jsdelivr.net/pyodide/v0.26.2/full/pyodide.js';
+    document.head.appendChild(script);
+    await new Promise((res,rej)=>{script.onload=res;script.onerror=rej;});
+    pyodide = await loadPyodide({indexURL:'https://cdn.jsdelivr.net/pyodide/v0.26.2/full/'});
+    pyReady = true;
+    document.getElementById('pyLoading').style.display='none';
+    showToast('✅ Motor Python listo');
+  }catch(e){
+    document.getElementById('pyLoading').textContent='⚠️ Python online no disponible. Las respuestas se verifican por texto.';
+    pyReady = false;
+  }
+}
+async function runPython(code){
+  if(!pyReady) return null;
+  try{
+    let output = '';
+    pyodide.globals.set('print', (...args)=>{output+=args.join(' ')+'\n';});
+    await pyodide.runPythonAsync(code);
+    return output.trim();
+  }catch(e){return 'ERROR:'+e.message;}
+}
+
+/* ══════════════════════════════════════════════
+   CHALLENGES
+══════════════════════════════════════════════ */
+let dailyIdx = 0;
+function renderChallenges(){
+  // Daily challenge
+  dailyIdx = Math.floor(Date.now()/(1000*60*60*24)) % CHALLENGES.length;
+  const daily = CHALLENGES[dailyIdx];
+  document.getElementById('dailyName').textContent = daily.title;
+  document.getElementById('dailyDesc').textContent = daily.desc;
+  document.getElementById('dailyDiff').textContent = {easy:'🌸 Fácil',medium:'⚡ Intermedio',hard:'🔥 Avanzado'}[daily.level];
+  // countdown
+  updateDailyTimer();
+  setInterval(updateDailyTimer,1000);
+
+  // Challenge list
+  const list = document.getElementById('chList');
+  list.innerHTML = CHALLENGES.map((ch,i)=>{
+    const solved = S.challengesSolved.includes(i);
+    const diffLabel = {easy:'🌸 Fácil',medium:'⚡ Intermedio',hard:'🔥 Avanzado'}[ch.level];
+    const diffCls = {easy:'diff-easy',medium:'diff-medium',hard:'diff-hard'}[ch.level];
+    return `<div class="ch-card ${ch.level==='easy'?'vis':''} ${solved?'solved':''}" data-level="${ch.level}" id="ch_${i}">
+      <div class="ch-top">
+        <div class="ch-title">${ch.title}</div>
+        <span class="ch-difficulty ${diffCls}">${diffLabel}</span>
+      </div>
+      <div class="ch-desc">${ch.desc}</div>
+      <div class="ch-points">⭐ +${ch.xp} XP</div>
+      <div class="editor-wrap" id="ew_${i}">
+        <div class="editor-header">
+          <div class="editor-dots"><span></span><span></span><span></span></div>
+          <span class="editor-lang">Python</span>
+        </div>
+        <textarea class="editor-textarea" id="et_${i}" placeholder="# Tu código aquí..." spellcheck="false">${ch.starter||''}</textarea>
+        <div class="editor-output" id="eo_${i}">// Ejecuta para ver la salida</div>
+      </div>
+      <div class="ch-actions">
+        <button class="btn-run" onclick="runChallenge(${i})">▶ Ejecutar</button>
+        <button class="btn-run" onclick="submitChallenge(${i})" style="background:linear-gradient(135deg,#059669,#10b981);">✓ Verificar</button>
+        <button class="btn-sec" onclick="toggleHint(${i})">💡 Pista</button>
+        ${solved?'':''}
+      </div>
+      <div class="hint-box" id="hint_${i}">${ch.hint}</div>
+      <div class="solved-banner" id="sb_${i}">✅ ¡Reto superado! +${ch.xp} XP ganados 🎉</div>
+    </div>`;
+  }).join('');
+  CHALLENGES.forEach((_,i)=>{if(S.challengesSolved.includes(i)){const sb=document.getElementById('sb_'+i);if(sb)sb.style.display='flex';}});
+}
+function updateDailyTimer(){
+  const now = new Date();
+  const tomorrow = new Date(now);
+  tomorrow.setDate(tomorrow.getDate()+1);
+  tomorrow.setHours(0,0,0,0);
+  const diff = tomorrow-now;
+  const h = Math.floor(diff/3600000).toString().padStart(2,'0');
+  const m = Math.floor((diff%3600000)/60000).toString().padStart(2,'0');
+  const s = Math.floor((diff%60000)/1000).toString().padStart(2,'0');
+  const el = document.getElementById('dailyTimer');
+  if(el) el.textContent=`${h}:${m}:${s}`;
+}
+function jumpToChallenge(idx){
+  const card = document.getElementById('ch_'+idx);
+  if(!card) return;
+  const level = CHALLENGES[idx].level;
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('on'));
+  document.querySelectorAll('.ch-card').forEach(c=>{c.classList.remove('vis');if(c.dataset.level===level)c.classList.add('vis');});
+  document.querySelector(`.tab[onclick="filterCh('${level}',this)"]`)?.classList.add('on');
+  setTimeout(()=>card.scrollIntoView({behavior:'smooth',block:'center'}),200);
+}
+function filterCh(level,btn){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('on'));
+  btn.classList.add('on');
+  document.querySelectorAll('.ch-card').forEach(c=>c.classList.toggle('vis',c.dataset.level===level));
+}
+async function runChallenge(i){
+  const code = document.getElementById('et_'+i).value;
+  const out = document.getElementById('eo_'+i);
+  out.textContent = '⏳ Ejecutando...';out.className='editor-output';
+  if(pyReady){
+    const result = await runPython(code);
+    if(result!==null){
+      if(result.startsWith('ERROR:')){
+        out.textContent = result.replace('ERROR:','⚠️ ');out.className='editor-output error';
+      }else{
+        out.textContent = result||'(sin salida)';out.className='editor-output success';
+      }
+    }else{
+      fallbackRun(i,code);
+    }
+  }else{
+    fallbackRun(i,code);
+  }
+}
+function fallbackRun(i,code){
+  const out = document.getElementById('eo_'+i);
+  // Simple print detection
+  const prints = [];
+  const re = /print\s*\(\s*(?:f?["'](.+?)["']|(.+?))\s*\)/g;
+  let m;
+  while((m=re.exec(code))!==null) prints.push(m[1]||m[2]||'');
+  if(prints.length){
+    out.textContent = prints.join('\n')||'(ejecutado)';out.className='editor-output success';
+  }else{
+    out.textContent='(Motor Python cargando… intenta de nuevo en segundos)';out.className='editor-output';
+  }
+}
+async function submitChallenge(i){
+  const ch = CHALLENGES[i];
+  const code = document.getElementById('et_'+i).value.trim();
+  const out = document.getElementById('eo_'+i);
+  const card = document.getElementById('ch_'+i);
+  if(!code){showToast('✍️ Escribe tu código primero');return;}
+
+  let correct = false;
+  if(pyReady){
+    const result = await runPython(code);
+    if(result!==null && !result.startsWith('ERROR:')){
+      out.textContent = result; out.className='editor-output success';
+      correct = result.includes(ch.expected);
+    }else if(result?.startsWith('ERROR:')){
+      out.textContent=result.replace('ERROR:','⚠️ ');out.className='editor-output error';return;
+    }
+  }
+  if(!correct){
+    // Fallback: check code contains key patterns
+    correct = code.includes(ch.expected) || (ch.expected.length<10 && code.includes(ch.expected.trim()));
+  }
+
+  if(correct){
+    if(!S.challengesSolved.includes(i)){
+      S.challengesSolved.push(i);
+      card.classList.add('solved');
+      const sb = document.getElementById('sb_'+i);if(sb)sb.style.display='flex';
+      const bonus = (i===dailyIdx&&!S.dailySolved)?50:0;
+      if(bonus){S.dailySolved=true;}
+      logActivity(`⚡ Reto superado: ${ch.title}`);
+      addXP(ch.xp+bonus);saveState();
+      const msg = bonus?`+${ch.xp} XP + 50 XP bonus de reto diario 🌟`:`+${ch.xp} XP ganados`;
+      setTimeout(()=>celebrate('¡Reto superado, Isa!','Sigue así, eres increíble 💪',msg,'⚡'),300);
+      checkBadgeConditions();
+    }else{showToast('✅ Ya completaste este reto');}
+  }else{
+    out.textContent='🔍 Casi... Revisa tu lógica. ¿Tu salida es correcta?';out.className='editor-output error';
+  }
+}
+function toggleHint(i){
+  const h=document.getElementById('hint_'+i);
+  h.style.display=h.style.display==='block'?'none':'block';
+}
+
+/* ══════════════════════════════════════════════
+   BADGES
+══════════════════════════════════════════════ */
+function renderBadges(){
+  const grid = document.getElementById('badgeGrid');
+  const unlocked = S.badgesUnlocked.length;
+  document.getElementById('badgeCount').textContent = unlocked;
+  grid.innerHTML = BADGES.map((b,i)=>{
+    const isUnlocked = S.badgesUnlocked.includes(b.id);
+    return `<div class="badge-card ${isUnlocked?'unlocked':'locked'}" id="bdg_${i}">
+      <div class="badge-new">¡Nueva!</div>
+      <span class="badge-emoji">${b.emoji}</span>
+      <div class="badge-name">${b.name}</div>
+      <div class="badge-desc">${b.desc}</div>
+    </div>`;
+  }).join('');
+}
+function unlockBadge(id){
+  if(S.badgesUnlocked.includes(id)) return;
+  S.badgesUnlocked.push(id);
+  const badge = BADGES.find(b=>b.id===id);
+  if(!badge) return;
+  const idx = BADGES.findIndex(b=>b.id===id);
+  logActivity(`🏅 Medalla desbloqueada: ${badge.name}`);
+  saveState();
+  // Update UI if on achievements page
+  const el = document.getElementById('bdg_'+idx);
+  if(el){el.classList.remove('locked');el.classList.add('unlocked','just-unlocked');}
+  showToast(`🏅 ¡Nueva medalla: ${badge.name}!`);
+  renderBadges();
+}
+function checkBadgeConditions(){
+  if(S.lessonsCompleted.length>=1) unlockBadge('first_lesson');
+  if(isModuleDone(1)) unlockBadge('mod_variables');
+  if(isModuleDone(2)) unlockBadge('mod_tipos');
+  if(isModuleDone(8)) unlockBadge('mod_proyectos');
+  if(isModuleDone(9)) unlockBadge('mod_buenas');
+  if(S.challengesSolved.length>=1) unlockBadge('first_challenge');
+  if(S.challengesSolved.length>=10) unlockBadge('challenges_10');
+  if(S.streak>=3) unlockBadge('streak_3');
+  if(S.streak>=7) unlockBadge('streak_7');
+  if(S.xp>=500) unlockBadge('xp_500');
+  const doneMods = MODULES.filter(m=>isModuleDone(m.id)).length;
+  if(doneMods>=5) unlockBadge('half_modules');
+  if(doneMods===MODULES.length) unlockBadge('all_modules');
+}
+
+/* ══════════════════════════════════════════════
+   STATS
+══════════════════════════════════════════════ */
+function renderStats(){
+  animCount2('sLessons',S.lessonsCompleted.length);
+  animCount2('sChallenges',S.challengesSolved.length);
+  animCount2('sXp',S.xp);
+  animCount2('sStreak',S.streak);
+  animCount2('sLevel',getLevel().level);
+  animCount2('sQuizzes',S.quizzesCorrect);
+  animCount2('sBadges',S.badgesUnlocked.length);
+  const mins = S.minutesLearning + Math.floor((Date.now()-startTime)/60000);
+  document.getElementById('sTime').textContent = mins>=60?`${Math.floor(mins/60)}h ${mins%60}m`:`${mins}m`;
+
+  const log = document.getElementById('activityLog');
+  if(S.activityLog.length===0){
+    log.innerHTML='<div style="color:rgba(255,255,255,.3);font-size:.85rem;">No hay actividad aún. ¡Empieza a aprender! 🌸</div>';
+  }else{
+    log.innerHTML = S.activityLog.map(a=>`
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;padding:12px 16px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);">
+        <span style="font-size:.86rem;color:rgba(255,255,255,.7);">${a.msg}</span>
+        <span style="font-size:.72rem;color:rgba(255,255,255,.28);margin-left:16px;white-space:nowrap;">${a.time}</span>
+      </div>
+    `).join('');
+  }
+}
+function animCount2(id,target){
+  const el=document.getElementById(id);if(!el)return;
+  let n=0;const step=Math.max(1,Math.ceil(target/40));
+  const t=setInterval(()=>{n=Math.min(n+step,target);el.textContent=n;if(n>=target)clearInterval(t);},30);
+}
+function resetConfirm(){
+  if(confirm('¿Segura que quieres reiniciar todo tu progreso, Isa? Esta acción no se puede deshacer.')){
+    localStorage.removeItem('pyisa_state');
+    S = JSON.parse(JSON.stringify(DEFAULT_STATE));
+    showToast('🔄 Progreso reiniciado');
+    updateNavXP();
+    goTo('home');
+  }
+}
+
+/* ══════════════════════════════════════════════
+   CELEBRATE + TOAST
+══════════════════════════════════════════════ */
+function celebrate(title,sub,xp,emoji){
+  document.getElementById('celTitle').textContent = title;
+  document.getElementById('celSub').textContent = sub;
+  document.getElementById('celXp').textContent = xp;
+  document.getElementById('celEmoji').textContent = emoji;
+  document.getElementById('celBg').classList.add('open');
+  launchConfetti();
+}
+function closeCel(){
+  document.getElementById('celBg').classList.remove('open');
+}
+function launchConfetti(){
+  const cols=['#c4b5fd','#f9a8d4','#e879f9','#a78bfa','#fff','#fbbf24'];
+  for(let i=0;i<50;i++){
+    const el=document.createElement('div');
+    el.className='conf';
+    const sz=Math.random()*10+5;
+    el.style.cssText=`width:${sz}px;height:${sz}px;left:${Math.random()*100}vw;top:-20px;background:${cols[Math.floor(Math.random()*cols.length)]};--cd:${2+Math.random()*2}s;--cdelay:${Math.random()*.6}s;border-radius:${Math.random()>.5?'50%':'3px'}`;
+    document.body.appendChild(el);
+    setTimeout(()=>el.remove(),4000);
+  }
+}
+let toastTimer;
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>t.classList.remove('show'),2800);
+}
+
+/* ══════════════════════════════════════════════
+   SCROLL REVEAL
+══════════════════════════════════════════════ */
+const revObs = new IntersectionObserver(entries=>{
+  entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('vis');}});
+},{threshold:.1});
+document.querySelectorAll('.rev').forEach(el=>revObs.observe(el));
+
+/* ══════════════════════════════════════════════
+   KEYBOARD
+══════════════════════════════════════════════ */
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){closeLesson();closeCel();}
+  // Tab key in editor — insert spaces
+  document.querySelectorAll('.editor-textarea').forEach(ta=>{
+    ta.addEventListener('keydown',ev=>{
+      if(ev.key==='Tab'){ev.preventDefault();const s=ta.selectionStart;ta.value=ta.value.substring(0,s)+'    '+ta.value.substring(ta.selectionEnd);ta.selectionStart=ta.selectionEnd=s+4;}
+    });
+  });
+});
+
+/* ══════════════════════════════════════════════
+   INIT
+══════════════════════════════════════════════ */
+updateNavXP();
+checkBadgeConditions();
+loadPyodide_();
+
+// Auto-save every 30s
+setInterval(saveState, 30000);
+
+// Welcome toast
+setTimeout(()=>{
+  const isFirst = S.lessonsCompleted.length===0 && S.challengesSolved.length===0;
+  showToast(isFirst?'¡Bienvenida, Isa! 🌸 Empieza desde Aprender':`¡Hola de nuevo, Isa! Racha: ${S.streak} días 🔥`);
+},1200);
+</script>
+</body>
+</html>
